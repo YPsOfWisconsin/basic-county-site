@@ -1,0 +1,136 @@
+# County Republican Party website starter
+
+A small, static Astro 5+ starter for a local Republican Party or county GOP website. Pages and updates are written in Markdown; there is no CMS, database, client-side JavaScript, or CSS framework.
+
+## Requirements and local setup
+
+- Node.js 22.23.4+ on the 22.x line, or 23.5+ (required by the current Astro release and its build dependencies)
+- npm
+
+```sh
+npm install
+npm run dev
+```
+
+Open the local URL printed by Astro. Before publishing, run:
+
+```sh
+npm run check
+npm run build
+npm run preview
+```
+
+The generated site is in `dist/`. Commit the package lockfile created by `npm install` so future installs use the same dependency versions.
+
+## Project map
+
+```text
+public/
+  _headers                  Security headers for Cloudflare Pages / Netlify
+src/
+  components/               Shared header, footer, and event card
+  config/site.ts            Site name, contact, donation, and social links
+  content/
+    events/                 One Markdown file per event
+    news/                   One Markdown file per news post
+  layouts/SiteLayout.astro  Shared page shell, navigation, and SEO metadata
+  pages/                    File-based routes and event calendar endpoint
+  styles/global.css         Theme variables and site-wide styles
+  utils/events.ts           Calendar date and iCalendar text helpers
+astro.config.mjs
+```
+
+## Customize the site
+
+1. Edit `src/config/site.ts` to set the party name, county, short description, logo path, donation URL, contact email, and social profiles. The sample identity and links are fictional examples; replace them before launch. The logo path is optional and should point to a file in `public/`, such as `/images/county-logo.svg`.
+2. Update the CSS custom properties at the top of `src/styles/global.css` to change the colors, type, and page width. Check text contrast after changing colors.
+3. Replace the sample copy in the pages and Markdown entries. The global navigation and footer are in `src/components/` and appear through the single shared layout.
+4. Set `site` in `astro.config.mjs` to the canonical production URL. This is used for absolute Open Graph URLs and calendar event identifiers.
+
+All pages are static HTML by default. There is no browser JavaScript in the starter.
+
+## Add news
+
+Create a Markdown file in `src/content/news/`, for example `src/content/news/community-cleanup.md`:
+
+```md
+---
+title: "Neighbors gather for a community cleanup"
+pubDate: 2027-03-08
+description: "Volunteers met downtown to help care for shared public spaces."
+author: "Cedar Valley County GOP"
+---
+
+Write the story here in Markdown. Keep updates factual, useful, and respectful.
+```
+
+The news index and `/news/community-cleanup` route are generated from that file. `title`, `pubDate`, and `description` are required; `author` is optional.
+
+The homepage and news list show posts published within the past year. Older posts are omitted from the generated news pages.
+
+## Add events and calendar links
+
+Create one Markdown file per event in `src/content/events/`:
+
+```md
+---
+title: "Monthly county committee meeting"
+date: 2027-03-18
+endDate: 2027-03-18
+location: "County Library, 10 Main Street"
+description: "A public meeting to hear updates and plan local outreach."
+registrationLink: "https://example.org/register"
+---
+
+Add any extra event details here. The description in the frontmatter appears in
+event listings and calendar entries; this Markdown body appears on the event page.
+```
+
+`title`, `date`, `location`, and `description` are required. `endDate` and `registrationLink` are optional. Dates use `YYYY-MM-DD`; if an end date is provided, it is the final calendar day of the event. Upcoming events are sorted by date; past events and their detail/calendar pages are not generated. The home page automatically shows up to three upcoming events and hides the events section when there are none.
+
+Every event detail page includes an **Add to Google Calendar** link and a downloadable `.ics` file for Apple Calendar, Outlook, and other calendar apps. Calendar entries are all-day events; set `date` and `endDate` to the appropriate local event days.
+
+## Documents
+
+Place public PDFs and other downloadable files in `public/documents/`, then link using a root-relative URL, for example:
+
+```md
+[Read the county party platform](/documents/county-platform.pdf)
+```
+
+Files in `public/` are copied unchanged to the built site. Do not put private, member-only, or sensitive files there: public assets can be downloaded by anyone.
+
+## Contact and donations
+
+The contact page uses a `mailto:` link so the site works without a form service. For a hosted form, use a provider such as [Formspree](https://formspree.io/) or Netlify Forms, and add its form endpoint/attributes only after reviewing its privacy and spam protections. Fundraising is an external link configured in `src/config/site.ts`; this starter does not collect or store payment data.
+
+## Deployment
+
+Build output is static and can be served by Cloudflare Pages, Netlify, GitHub Pages, or any static host.
+
+### Cloudflare Pages
+
+- Connect the repository to Pages.
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Set the production `site` URL in `astro.config.mjs`.
+
+### Netlify
+
+Connect the repository to Netlify and use the included `netlify.toml` build command and publish directory. No server runtime is required.
+
+### GitHub Pages
+
+Use a GitHub Actions workflow to install dependencies and run `npm run build`, then publish `dist/`. For a project site hosted below a repository path, configure Astro's `base` option and check all generated links. GitHub Pages does not apply the `_headers` file; configure equivalent headers at a CDN/proxy if you need them.
+
+## Migration from an existing site or NationBuilder
+
+See [MIGRATION.md](./MIGRATION.md) for a practical inventory and content-conversion workflow, NationBuilder-specific guidance, and a list of features intentionally outside this starter's scope.
+
+## Security and privacy
+
+This site has no database, analytics, tracking scripts, cookies, or built-in submission endpoint. The privacy page describes this default; update it whenever you add third-party services. The `public/_headers` file supplies baseline browser security headers on Cloudflare Pages and Netlify. Review and adapt the Content Security Policy before adding external scripts, fonts, embeds, or forms. Use HTTPS in production.
+
+## License
+
+Released under the MIT License. See [LICENSE](./LICENSE).

@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { calendarDate, calendarEndDate } from '../utils/events';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+}
+
+const { event } = Astro.props;
+const start = calendarDate(event.data.date);
+const end = calendarEndDate(event.data.date, event.data.endDate);
+const googleCalendarUrl = new URL('https://calendar.google.com/calendar/render');
+googleCalendarUrl.searchParams.set('action', 'TEMPLATE');
+googleCalendarUrl.searchParams.set('text', event.data.title);
+googleCalendarUrl.searchParams.set('dates', `${start}/${end}`);
+googleCalendarUrl.searchParams.set('details', event.data.description);
+googleCalendarUrl.searchParams.set('location', event.data.location);
+---
+
+<article class="event-card">
+  <div class="event-date">
+    <time datetime={event.data.date.toISOString()}>
+      {event.data.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
+    </time>
+  </div>
+  <div>
+    <h2><a href={`/events/${event.id}`}>{event.data.title}</a></h2>
+    <p class="card-meta">{event.data.location}</p>
+    <p>{event.data.description}</p>
+    <div class="event-links">
+      <a href={googleCalendarUrl.toString()} target="_blank" rel="noreferrer">Add to Google Calendar</a>
+      <a href={`/events/${event.id}.ics`}>Download .ics</a>
+    </div>
+  </div>
+</article>
