@@ -1,4 +1,5 @@
 ---
+import { fields } from '../admin/content';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { site } from '../config/site';
 ---
@@ -13,13 +14,12 @@ import { site } from '../config/site';
   <section class="section">
     <div class="container prose">
       <h2>Our mission</h2>
-      <p>The {site.shortName} brings together residents who believe in personal responsibility, opportunity, strong communities, and accountable government. We support local candidates and encourage thoughtful participation in the decisions that affect {site.countyName}.</p>
-      <p>Our work is local: listening to neighbors, sharing reliable information, welcoming new volunteers, and helping people understand how to take part in civic life.</p>
+      <div data-county-field="mission">{fields.mission}</div>
       <h2>Leadership and meetings</h2>
-      <p>Our county committee is made up of local volunteers and representatives from across the county. We welcome questions from residents and encourage prospective volunteers to attend an open meeting.</p>
-      <p>For current leadership details and the next meeting date, <a href="/contact">contact the county party</a> or check the <a href="/events">events page</a>. Add verified names, roles, and public contact details here when approved by your local organization.</p>
+      <div data-county-field="leadership">{fields.leadership}</div>
+      <p>For current leadership details and the next meeting date, <a href="/contact">contact the county party</a> or check the <a href="/events">events page</a>.</p>
       <h2>Our community</h2>
-      <p>We respect that people may come to public service with different experiences and perspectives. We aim to have constructive conversations, treat neighbors with dignity, and focus on practical ways to improve our community.</p>
+      <div data-county-field="community">{fields.community}</div>
     </div>
   </section>
 </SiteLayout>

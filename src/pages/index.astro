@@ -1,4 +1,5 @@
 ---
+import { fields } from '../admin/content';
 import { getCollection } from 'astro:content';
 import GoogleEvents from '../components/GoogleEvents.astro';
 import EventCard from '../components/EventCard.astro';
@@ -16,8 +17,8 @@ const news = recentNews(await getCollection('news')).slice(0, 2);
   <section class="hero">
     <div class="container hero-inner">
       <p class="eyebrow">Local voices. Shared purpose.</p>
-      <h1>Building a stronger community, together.</h1>
-      <p>{site.description} Get to know your neighbors, take part in local conversations, and help shape the future of {site.countyName}.</p>
+      <h1 data-county-field="headline">{fields.headline}</h1>
+      <p data-county-field="intro">{fields.intro}</p>
       <div class="button-row">
         <a class="button" href="/get-involved">Get involved</a>
         <a class="button button-secondary" href="/events">See upcoming events</a>
@@ -26,6 +27,7 @@ const news = recentNews(await getCollection('news')).slice(0, 2);
     </div>
   </section>
 
+  <img hidden data-county-photo class="county-photo" alt="" />
   <section class="section">
     <div class="container">
       <div class="section-heading">

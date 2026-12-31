@@ -1,4 +1,5 @@
 ---
+import { configured, demo } from '../admin/content';
 import { site } from '../config/site';
 import '../styles/global.css';
 
@@ -71,9 +72,10 @@ const navItems = [
         <div>
           <p><strong>{site.partyName}</strong></p>
           <p>Neighbors working together in {site.countyName}.</p>
-          <p><a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+          <p><a href={`mailto:${site.contactEmail}`} data-county-field="email">{site.contactEmail}</a></p>
         </div>
         <div class="footer-links" aria-label="Footer links">
+          {(configured || demo) && <a href="/admin/">Admin login</a>}
           <a href="/privacy">Privacy</a>
           {site.socialLinks.map((social) => (
             <a href={social.url} rel="noreferrer">{social.label}</a>
@@ -81,5 +83,6 @@ const navItems = [
         </div>
       </div>
     </footer>
+    <script src="../admin/public.ts"></script>
   </body>
 </html>

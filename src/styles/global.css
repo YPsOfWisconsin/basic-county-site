@@ -442,3 +442,6 @@ h3 {
     scroll-behavior: auto;
   }
 }
+
+[data-county-field] { white-space: pre-line; overflow-wrap: anywhere; }
+.county-photo { width: 100%; max-height: 32rem; object-fit: cover; vertical-align: top; }

@@ -47,7 +47,7 @@ astro.config.mjs
 3. Replace the sample copy in the pages and Markdown entries. The global navigation and footer are in `src/components/` and appear through the single shared layout.
 4. Set `site` in `astro.config.mjs` to the canonical production URL. This is used for absolute Open Graph URLs and calendar event identifiers.
 
-All pages are static HTML by default. There is no browser JavaScript in the starter.
+Public pages have static HTML defaults. The optional Calendar and editor integrations use browser JavaScript to load updates.
 
 ## Add news
 
@@ -129,7 +129,7 @@ Build output is static and can be served by Cloudflare Pages, Netlify, GitHub Pa
 
 ### Netlify
 
-Connect the repository to Netlify and use the included `netlify.toml` build command and publish directory. No server runtime is required.
+Connect the repository to Netlify and use the included `netlify.toml` build command and publish directory. Netlify runs the optional Calendar and county editor functions.
 
 ### GitHub Pages
 
@@ -141,7 +141,36 @@ See [MIGRATION.md](./MIGRATION.md) for a practical inventory and content-convers
 
 ## Security and privacy
 
-This site has no database, analytics, tracking scripts, cookies, or built-in submission endpoint. The privacy page describes this default; update it whenever you add third-party services. The `public/_headers` file supplies baseline browser security headers on Cloudflare Pages and Netlify. Review and adapt the Content Security Policy before adding external scripts, fonts, embeds, or forms. Use HTTPS in production.
+Public pages require no account. The optional editor uses Google Sign-In and stores published content in Netlify Blobs. Update the privacy page when adding services. The `public/_headers` file supplies baseline browser security headers on Cloudflare Pages and Netlify. Review and adapt the Content Security Policy before adding external scripts, fonts, embeds, or forms. Use HTTPS in production.
+
+## County website editor
+
+Open `/admin/` with `npm run dev`. Without a Google client ID, **Open local preview** saves to this browser only. Production builds never offer a preview bypass.
+
+### Set up one test administrator
+
+1. In [Google Cloud](https://console.cloud.google.com/auth/clients) select the Calendar project and create a **Web application** OAuth client. Use the basic identity scopes only. For an external app in testing, add the test Gmail account under Audience.
+2. Add `http://localhost:4321`, `http://127.0.0.1:4321` and the exact deployed HTTPS origin under Authorized JavaScript origins. Use `http://localhost:4321/admin/` for local sign-in. The Google button uses a popup. There is no client secret or redirect endpoint in this app.
+3. Add these settings to the ignored local `.env` and restart Astro. Leave the existing Calendar settings unchanged.
+
+```dotenv
+PUBLIC_COUNTY_SLUG=cedar-valley
+PUBLIC_GOOGLE_CLIENT_ID=REPLACE.apps.googleusercontent.com
+COUNTY_ADMINS='{"cedar-valley":["your-address@example.invalid"]}'
+```
+
+4. Replace the sample address with the exact Gmail address returned by Google. Calendar permissions are separate. Share the county calendar with that account for event editing.
+5. In Netlify configure the public settings for builds and the client ID for Functions too. Set COUNTY_ADMINS for Functions only, as raw JSON without the outer single quotes. Keep this list out of Git and untrusted preview deployments. Redeploy after changes. Remove an address to revoke publishing access.
+
+The backend checks the token audience, signature, expiration, verified Gmail address and county assignment on every save. The browser keeps the ID token in memory. Reloading signs out of the editor and leaves Google signed in. If the token expires during an edit, sign in again and retry the save.
+
+### Storage and limits
+
+Local authenticated changes are shared in server memory until restart. Netlify stores one public JSON document per county in Blobs with conditional writes. This build renders one configured county. Changing the slug selects another document. Set the matching static defaults in `src/config/site.ts` and `src/admin/content.ts` for visitors without JavaScript or during an outage.
+
+All published fields are public. Never use these pages for membership lists, payments or personal records. One homepage photo is resized and saved as JPEG with a 600,000-character encoded limit. There is no revision history. If another editor publishes first, copy your changes and reload.
+
+Run `npm test` for Calendar and county API tests. Google identity and storage are simulated in the county tests.
 
 ## License
 

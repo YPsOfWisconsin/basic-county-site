@@ -29,7 +29,7 @@ import { site } from '../config/site';
       <div class="prose section-spaced">
         <h2>Take the first step</h2>
         <p>Tell us what you are interested in and how you would like to help. We will follow up with current opportunities and details about our next public meeting.</p>
-        <p><a class="button" href={`mailto:${site.contactEmail}?subject=${encodeURIComponent('Volunteer with the county party')}`}>Email the volunteer team</a></p>
+        <p><a class="button" data-county-mailto href={`mailto:${site.contactEmail}?subject=${encodeURIComponent('Volunteer with the county party')}`}>Email the volunteer team</a></p>
         <p class="muted">Please do not email sensitive personal information. A hosted volunteer form can be added later; see the migration guide for privacy-conscious options.</p>
       </div>
     </div>
