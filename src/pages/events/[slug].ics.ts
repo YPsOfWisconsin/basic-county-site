@@ -9,6 +9,7 @@ import {
 } from '../../utils/events';
 
 export async function getStaticPaths() {
+  if (import.meta.env.PUBLIC_GOOGLE_CALENDAR_ID?.trim()) return [];
   const events = upcomingEvents(await getCollection('events'));
   return events.map((event) => ({ params: { slug: event.id }, props: { event } }));
 }

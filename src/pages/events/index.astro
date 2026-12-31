@@ -1,10 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
+import GoogleEvents from '../../components/GoogleEvents.astro';
 import EventCard from '../../components/EventCard.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { upcomingEvents } from '../../utils/events';
 
-const events = upcomingEvents(await getCollection('events'));
+const calendar = import.meta.env.PUBLIC_GOOGLE_CALENDAR_ID?.trim();
+const events = calendar ? [] : upcomingEvents(await getCollection('events'));
 ---
 
 <SiteLayout title="Events" description="Public meetings and upcoming events in Cedar Valley County.">
@@ -16,7 +18,7 @@ const events = upcomingEvents(await getCollection('events'));
   </header>
   <section class="section">
     <div class="container">
-      {events.length ? (
+      {calendar ? <GoogleEvents calendar={calendar} /> : events.length ? (
         <div class="event-list">
           {events.map((event) => <EventCard event={event} />)}
         </div>

@@ -1,12 +1,14 @@
 ---
 import { getCollection } from 'astro:content';
+import GoogleEvents from '../components/GoogleEvents.astro';
 import EventCard from '../components/EventCard.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { site } from '../config/site';
 import { upcomingEvents } from '../utils/events';
 import { recentNews } from '../utils/news';
 
-const events = upcomingEvents(await getCollection('events')).slice(0, 3);
+const calendar = import.meta.env.PUBLIC_GOOGLE_CALENDAR_ID?.trim();
+const events = calendar ? [] : upcomingEvents(await getCollection('events')).slice(0, 3);
 const news = recentNews(await getCollection('news')).slice(0, 2);
 ---
 
@@ -52,7 +54,7 @@ const news = recentNews(await getCollection('news')).slice(0, 2);
     </div>
   </section>
 
-  {events.length > 0 && (
+  {(calendar || events.length > 0) && (
     <section class="section section-muted">
       <div class="container">
         <div class="section-heading">
@@ -62,9 +64,9 @@ const news = recentNews(await getCollection('news')).slice(0, 2);
           </div>
           <a href="/events">All events</a>
         </div>
-        <div class="event-list">
+        {calendar ? <GoogleEvents calendar={calendar} limit={3} /> : <div class="event-list">
           {events.map((event) => <EventCard event={event} />)}
-        </div>
+        </div>}
       </div>
     </section>
   )}

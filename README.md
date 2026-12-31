@@ -1,6 +1,6 @@
 # County Republican Party website starter
 
-A small, static Astro 5+ starter for a local Republican Party or county GOP website. Pages and updates are written in Markdown; there is no CMS, database, client-side JavaScript, or CSS framework.
+A small, static Astro 5+ starter for a local Republican Party or county GOP website. Pages use Markdown. Optional Google Calendar events use a browser script and a read-only Netlify Function.
 
 ## Requirements and local setup
 
@@ -68,7 +68,19 @@ The news index and `/news/community-cleanup` route are generated from that file.
 
 The homepage and news list show posts published within the past year. Older posts are omitted from the generated news pages.
 
-## Add events and calendar links
+## Google Calendar events (optional)
+
+1. Create a [dedicated public calendar](https://support.google.com/calendar/answer/37083) with public event details. Keep personal appointments and private meeting links elsewhere. Copy its Calendar ID from Settings → Integrate calendar.
+2. Enable the [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com) and create an [API key](https://developers.google.com/workspace/guides/create-credentials) restricted to that API. The server reads public data only.
+3. Copy the template to a local file with `cp -n .env.example .env`. Set `PUBLIC_GOOGLE_CALENDAR_ID` and `GOOGLE_CALENDAR_API_KEY`. Never commit the key. Restart the dev server after configuration changes.
+4. Run `npm run dev` and check /events/ and the homepage. Test with four future events, then edit one and cancel another. Run `npm test` for offline tests.
+5. In Netlify, set the calendar ID for builds and functions and the key for functions only. Deploy once. Plain static hosting and Astro preview alone do not serve the function. Use the development server locally.
+
+The homepage shows three events and /events/ lists the next 365 days. Event titles link to Google for details. The [API](https://developers.google.com/workspace/calendar/api/v3/reference/events/list) expands recurring meetings. Times display in US Central time. Pages poll every five minutes while visible and on tab return. Successful responses can be cached for five minutes. Edits need no build. If the service fails, the list shows a warning and a public calendar link. There is no separate calendar grid.
+
+With no calendar ID, the original Markdown events and detail pages remain enabled. Setting an ID disables those pages and their static downloads. Google events have their own browser-generated downloads.
+
+## Add events and calendar links using Markdown
 
 Create one Markdown file per event in `src/content/events/`:
 
