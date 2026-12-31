@@ -2,7 +2,7 @@ import { localCounty } from './server/local.mjs';
 import { defineConfig } from 'astro/config';
 
 import { loadEnv } from 'vite';
-import { calendarResponse } from './netlify/functions/events.mjs';
+import { countyEvents } from './netlify/functions/events.mjs';
 
 export default defineConfig({
   site: 'https://example.org',
@@ -13,10 +13,12 @@ export default defineConfig({
     name: 'local-county-functions',
     hooks: {
       'astro:server:setup': ({ server }) => {
-        const env = loadEnv(server.config.mode, process.cwd(), ['PUBLIC_GOOGLE_', 'GOOGLE_CALENDAR_', 'COUNTY_ADMINS']);
+        const env = loadEnv(server.config.mode, process.cwd(), [
+          'PUBLIC_GOOGLE_', 'GOOGLE_CALENDAR_', 'COUNTY_ADMINS', 'PUBLIC_MULTI_COUNTY',
+        ]);
         server.middlewares.use('/.netlify/functions/county', localCounty(env));
-        server.middlewares.use('/.netlify/functions/events', async (_req, res) => {
-          const response = await calendarResponse(env);
+        server.middlewares.use('/.netlify/functions/events', async (req, res) => {
+          const response = await countyEvents('http://localhost' + req.url, env);
           res.writeHead(response.status, Object.fromEntries(response.headers));
           res.end(await response.text());
         });

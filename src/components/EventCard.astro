@@ -1,9 +1,12 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { calendarDate, calendarEndDate } from '../utils/events';
+import { siteFor } from '../config/routes';
+
+const site = siteFor(Astro.params.county);
 
 interface Props {
-  event: CollectionEntry<'events'>;
+  event: CollectionEntry<'events'> & {slug:string};
 }
 
 const { event } = Astro.props;
@@ -24,12 +27,12 @@ googleCalendarUrl.searchParams.set('location', event.data.location);
     </time>
   </div>
   <div>
-    <h2><a href={`/events/${event.id}`}>{event.data.title}</a></h2>
+    <h2><a href={`${site.base}/events/${event.slug}`}>{event.data.title}</a></h2>
     <p class="card-meta">{event.data.location}</p>
     <p>{event.data.description}</p>
     <div class="event-links">
       <a href={googleCalendarUrl.toString()} target="_blank" rel="noreferrer">Add to Google Calendar</a>
-      <a href={`/events/${event.id}.ics`}>Download .ics</a>
+      <a href={`${site.base}/events/${event.slug}.ics`}>Download .ics</a>
     </div>
   </div>
 </article>

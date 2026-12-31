@@ -10,12 +10,15 @@ publicPage(Boolean(photo))
         el.hidden = false;
       }
     });
-    if (page.email)
+    if (page.email) {
       document
-        .querySelectorAll<HTMLAnchorElement>('a[data-county-field="email"], a[data-county-mailto]')
-        .forEach((link) => {
-          link.href = 'mailto:' + page.email + link.search;
-        });
+        .querySelectorAll<HTMLElement>('[data-contact-fallback]')
+        .forEach((link) => (link.hidden = true));
+      document.querySelectorAll<HTMLAnchorElement>('a[data-county-mailto]').forEach((link) => {
+        link.hidden = false;
+        link.href = 'mailto:' + page.email + link.search;
+      });
+    }
     if (photo && page.photo?.startsWith('data:image/jpeg;base64,')) {
       photo.alt = page.alt;
       photo.src = page.photo;

@@ -1,5 +1,6 @@
-import { configured, clientId, endpoint, demo, fields, localPage, saveLocal, type Page } from './content';
+import { configured, clientId, endpoint, demo, type Fields, localPage, saveLocal, type Page } from './content';
 
+const fields: Fields = JSON.parse(document.documentElement.dataset.defaults!);
 const el = (id: string) => document.getElementById(id)!;
 const input = (id: string) => el(id) as HTMLInputElement | HTMLTextAreaElement;
 const button = (id: string) => el(id) as HTMLButtonElement;
@@ -199,7 +200,7 @@ if (demo) {
   const preview = button('enter-preview');
   preview.hidden = false;
   preview.onclick = () => {
-    saved = localPage();
+    saved = localPage() ?? { ...fields, revision: 0 };
     preview.hidden = true;
     exit.textContent = 'Exit preview';
     exit.hidden = false;

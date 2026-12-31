@@ -1,12 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
-import SiteLayout from '../../layouts/SiteLayout.astro';
-import { recentNews } from '../../utils/news';
+import { render } from 'astro:content';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { newsPaths } from '../../../utils/countyContent';
+import { siteFor } from '../../../config/routes';
 
-export async function getStaticPaths() {
-  const posts = recentNews(await getCollection('news'));
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
-}
+export const getStaticPaths = newsPaths;
+const site = siteFor(Astro.params.county);
 
 const { post } = Astro.props;
 const { Content } = await render(post);
@@ -27,7 +26,7 @@ const { Content } = await render(post);
   <article class="section">
     <div class="container prose">
       <Content />
-      <p><a href="/news">← Back to news</a></p>
+      <p><a href={site.base + '/news'}>← Back to news</a></p>
     </div>
   </article>
 </SiteLayout>

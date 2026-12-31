@@ -1,6 +1,9 @@
 ---
-import SiteLayout from '../layouts/SiteLayout.astro';
-import { site } from '../config/site';
+import CountyContact from '../../components/CountyContact.astro';
+import { countyPaths } from '../../config/routes';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+export const getStaticPaths = countyPaths;
 ---
 
 <SiteLayout title="Privacy policy" description="How this static website handles visitor information.">
@@ -19,7 +22,7 @@ import { site } from '../config/site';
       <h2>Hosting</h2>
       <p>The hosting provider may process standard technical information such as IP addresses in server logs for security and delivery. Contact the site operator for details about the provider and its retention practices.</p>
       <h2>Questions</h2>
-      <p>For privacy questions, email <a href={`mailto:${site.contactEmail}`} data-county-field="email">{site.contactEmail}</a>.</p>
+      <p>For privacy questions, contact <CountyContact />.</p>
       <p>Before adding forms, analytics, embedded media, or other third-party tools, update this notice to describe what they collect and how to reach the responsible organization.</p>
     </div>
   </section>

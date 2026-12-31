@@ -29,7 +29,8 @@ public/
   _headers                  Security headers for Cloudflare Pages / Netlify
 src/
   components/               Shared header, footer, and event card
-  config/site.ts            Site name, contact, donation, and social links
+  config/site.ts            Single-site identity and shared defaults
+  config/counties.json      Participating counties for a shared deployment
   content/
     events/                 One Markdown file per event
     news/                   One Markdown file per news post
@@ -48,6 +49,32 @@ astro.config.mjs
 4. Set `site` in `astro.config.mjs` to the canonical production URL. This is used for absolute Open Graph URLs and calendar event identifiers.
 
 Public pages have static HTML defaults. The optional Calendar and editor integrations use browser JavaScript to load updates.
+
+## One deployment for several counties
+
+Single-county mode is the default. To try the directory, set `PUBLIC_MULTI_COUNTY=true` in `.env.development.local` and restart Astro. In Netlify set it for **both builds and functions**. Before deployment, remove any sample rows in [counties.json](src/config/counties.json) that are not participating. Set a verified public contact address and remove `preview` for each live county.
+
+Each live row needs only a stable URL slug, a display name without “County” and a public contact address.
+
+```json
+{ "slug": "racine", "name": "Racine", "contactEmail": "racine@example.org" }
+```
+
+- `/` lists sites. `/racine/` and `/racine/events/` are generated from the same templates as every other county. `/admin/` lists editors and `/racine/admin/` opens Racine’s sign-in page.
+- Add optional `membershipUrl`, `donationUrl`, `description`, `logoPath` or `socialLinks` to a row. Use HTTPS for external destinations. Missing payment links are hidden. Keep photos and documents under `public/images/<slug>/` or `public/documents/<slug>/`.
+- Set `calendarId` on the row or override it with `PUBLIC_GOOGLE_CALENDAR_ID_RACINE` for builds and functions. Uppercase the slug and replace hyphens with underscores. One server-only Calendar API key serves all public calendars. Multi-county mode ignores the single-site calendar.
+- Place Markdown in `src/content/news/racine/` and `src/content/events/racine/`. Counties can reuse filenames. Google Calendar replaces Markdown events only for the county with that calendar. Top-level samples stay in single-site mode. Include the county prefix in local links you write in Markdown.
+- Use one Google web client per deployment and set the private `COUNTY_ADMINS` JSON by slug, e.g. `{"racine":["your-address@example.invalid"],"dane":[]}`. A county with an empty or missing grant list has no publishers. Use an approved Gmail address for the actual grant. Calendar sharing is separate.
+
+Adding a county or changing configuration requires one rebuild. Routine editor and Google Calendar updates do not. Keep slugs stable because they also identify stored content and permissions. The slug `admin` is reserved.
+
+### Wisconsin map
+
+The map and searchable list use the same destinations in [directory.mjs](src/config/directory.mjs). A local `counties.json` entry takes precedence. Other counties open the HTTPS homepages in [county-websites.json](src/config/county-websites.json) or their [WisGOP county profile](https://wisgop.org/county-parties/) when the independent destination is uncertain. Only local counties appear in the editor picker.
+
+A county marked `"preview": true` shows a sample notice and asks search engines not to index it. Preview pages are public. Without a public email, contact links open the county’s WisGOP profile. Adding a preview gives nobody editing access. Use lowercase Wisconsin county names with punctuation and spaces replaced by a single hyphen, such as `st-croix`.
+
+[Map outlines](src/data/wisconsin.json) come from the [2024 U.S. Census Bureau 1:5,000,000 county cartographic boundaries](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_5m.zip), filtered to STATEFP 55, projected to Wisconsin Transverse Mercator (EPSG:3071) and rounded to an 800-unit SVG width. The SVG and ordinary links work without a map service, token or browser JavaScript.
 
 ## Add news
 
@@ -166,7 +193,7 @@ The backend checks the token audience, signature, expiration, verified Gmail add
 
 ### Storage and limits
 
-Local authenticated changes are shared in server memory until restart. Netlify stores one public JSON document per county in Blobs with conditional writes. This build renders one configured county. Changing the slug selects another document. Set the matching static defaults in `src/config/site.ts` and `src/admin/content.ts` for visitors without JavaScript or during an outage.
+Local authenticated changes are shared in server memory until restart. Netlify stores one public JSON document per county in Blobs with conditional writes. The county slug selects the document. Set matching static defaults in the site configuration and `src/admin/defaults.ts` for visitors without JavaScript or during an outage.
 
 All published fields are public. Never use these pages for membership lists, payments or personal records. One homepage photo is resized and saved as JPEG with a 600,000-character encoded limit. There is no revision history. If another editor publishes first, copy your changes and reload.
 

@@ -5,7 +5,7 @@ const url = new URL('https://calendar.google.com/calendar/embed');
 url.searchParams.set('src', calendar);
 url.searchParams.set('ctz', 'America/Chicago');
 ---
-<section data-calendar data-limit={limit} aria-label="Google Calendar events">
+<section data-calendar={Astro.params.county || ''} data-limit={limit} aria-label="Google Calendar events">
   <p><a href={url.href} target="_blank" rel="noreferrer">Open public calendar ↗</a></p>
   <p role="status">Loading upcoming events…</p>
   <noscript>Use the public calendar link above to see events without JavaScript.</noscript>
@@ -60,7 +60,9 @@ url.searchParams.set('ctz', 'America/Chicago');
     let previous = '';
     async function refresh() {
       try {
-        const response = await fetch('/.netlify/functions/events', { signal: AbortSignal.timeout(12000) });
+        const county = root.dataset.calendar;
+        const query = county ? '?county=' + encodeURIComponent(county) : '';
+        const response = await fetch('/.netlify/functions/events' + query, { signal: AbortSignal.timeout(12000) });
         if (!response.ok) throw new Error();
         const events: PublicEvent[] = await response.json();
         const visible = events.slice(0, Number(root.dataset.limit) || events.length);

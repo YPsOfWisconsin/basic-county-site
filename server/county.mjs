@@ -1,3 +1,4 @@
+import { registry } from '../src/config/registry.mjs';
 import { OAuth2Client } from 'google-auth-library';
 
 const google = new OAuth2Client();
@@ -19,14 +20,18 @@ const limits = {
   photo: 600000,
   alt: 180,
 };
-function valid(page) {
+function valid(page, emailOptional) {
   if (!Number.isSafeInteger(page?.revision) || page.revision < 0) return false;
   if (Object.keys(page).length !== Object.keys(limits).length + 1) return false;
   for (const [key, max] of Object.entries(limits)) {
     if (typeof page[key] !== 'string' || page[key].length > max) return false;
   }
   if (!['headline', 'intro', 'mission', 'leadership', 'community'].every((k) => page[k].trim())) return false;
-  if (!/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]+$/.test(page.email)) return false;
+  if (
+    !(emailOptional && page.email === '') &&
+    !/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]+$/.test(page.email)
+  )
+    return false;
   return (
     !page.photo ||
     (page.alt.trim() && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(page.photo))
@@ -41,6 +46,8 @@ export async function countyResponse(request, env, store, verifyToken = verify) 
   const url = new URL(request.url);
   const county = url.searchParams.get('county');
   if (!county || !/^[a-z0-9-]{1,64}$/.test(county)) return reply(400);
+  const site = registry(env).find((c) => c.slug === county);
+  if (env.PUBLIC_MULTI_COUNTY === 'true' && !site) return reply(404);
   const method = request.method;
   if (!['GET', 'POST', 'PUT'].includes(method)) return reply(405);
   try {
@@ -88,7 +95,7 @@ export async function countyResponse(request, env, store, verifyToken = verify) 
     } catch {
       return reply(400);
     }
-    if (!valid(next)) return reply(422);
+    if (!valid(next, site?.preview && !site.contactEmail)) return reply(422);
     if (next.revision !== (page?.revision ?? 0)) return reply(409);
     next.revision++;
     const condition = current ? { onlyIfMatch: current.etag } : { onlyIfNew: true };

@@ -1,16 +1,17 @@
 ---
-import { fields } from '../admin/content';
-import { getCollection } from 'astro:content';
+import { defaultFields } from '../admin/defaults';
+import { eventsFor, newsFor } from '../utils/countyContent';
+import { siteFor } from '../config/routes';
 import GoogleEvents from '../components/GoogleEvents.astro';
 import EventCard from '../components/EventCard.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { site } from '../config/site';
-import { upcomingEvents } from '../utils/events';
-import { recentNews } from '../utils/news';
 
-const calendar = import.meta.env.PUBLIC_GOOGLE_CALENDAR_ID?.trim();
-const events = calendar ? [] : upcomingEvents(await getCollection('events')).slice(0, 3);
-const news = recentNews(await getCollection('news')).slice(0, 2);
+const site = siteFor(Astro.params.county);
+const fields = defaultFields(site);
+
+const calendar = site.calendar;
+const events = (await eventsFor(site)).slice(0, 3);
+const news = (await newsFor(site)).slice(0, 2);
 ---
 
 <SiteLayout title={site.partyName}>
@@ -20,9 +21,10 @@ const news = recentNews(await getCollection('news')).slice(0, 2);
       <h1 data-county-field="headline">{fields.headline}</h1>
       <p data-county-field="intro">{fields.intro}</p>
       <div class="button-row">
-        <a class="button" href="/get-involved">Get involved</a>
-        <a class="button button-secondary" href="/events">See upcoming events</a>
-        <a class="button button-secondary" href={site.donationUrl} rel="noreferrer">Support the party</a>
+        <a class="button" href={site.base + '/get-involved'}>Get involved</a>
+        <a class="button button-secondary" href={site.base + '/events'}>See upcoming events</a>
+        {site.membershipUrl && <a class="button button-secondary" href={site.membershipUrl} rel="noreferrer">Membership</a>}
+        {site.donationUrl && <a class="button button-secondary" href={site.donationUrl} rel="noreferrer">Support the party</a>}
       </div>
     </div>
   </section>
@@ -40,17 +42,17 @@ const news = recentNews(await getCollection('news')).slice(0, 2);
         <article class="card">
           <h3>Our mission</h3>
           <p>We bring people together around civic responsibility, individual opportunity, and responsive local government.</p>
-          <a href="/about">Meet the county party</a>
+          <a href={site.base + '/about'}>Meet the county party</a>
         </article>
         <article class="card">
           <h3>Make a difference</h3>
           <p>Whether you have an hour or a few weekends, there is a useful way to lend a hand.</p>
-          <a href="/get-involved">Explore volunteer opportunities</a>
+          <a href={site.base + '/get-involved'}>Explore volunteer opportunities</a>
         </article>
         <article class="card">
           <h3>Stay connected</h3>
           <p>Join a public meeting, meet local neighbors, and hear what is happening in the county.</p>
-          <a href="/contact">Contact our team</a>
+          <a href={site.base + '/contact'}>Contact our team</a>
         </article>
       </div>
     </div>
@@ -64,7 +66,7 @@ const news = recentNews(await getCollection('news')).slice(0, 2);
             <h2>Upcoming events</h2>
             <p>Everyone is welcome at our public events unless an event listing says otherwise.</p>
           </div>
-          <a href="/events">All events</a>
+          <a href={site.base + '/events'}>All events</a>
         </div>
         {calendar ? <GoogleEvents calendar={calendar} limit={3} /> : <div class="event-list">
           {events.map((event) => <EventCard event={event} />)}
@@ -81,7 +83,7 @@ const news = recentNews(await getCollection('news')).slice(0, 2);
             <h2>From the community</h2>
             <p>Notes and updates from your local Republican organization.</p>
           </div>
-          <a href="/news">All news</a>
+          <a href={site.base + '/news'}>All news</a>
         </div>
         <div class="card-grid">
           {news.map((post) => (
@@ -91,7 +93,7 @@ const news = recentNews(await getCollection('news')).slice(0, 2);
                   {post.data.pubDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
                 </time>
               </p>
-              <h3><a href={`/news/${post.id}`}>{post.data.title}</a></h3>
+              <h3><a href={`${site.base}/news/${post.slug}`}>{post.data.title}</a></h3>
               <p>{post.data.description}</p>
             </article>
           ))}

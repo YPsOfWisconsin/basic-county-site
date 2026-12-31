@@ -1,0 +1,33 @@
+---
+import { eventsFor } from '../../../utils/countyContent';
+import { countyPaths, siteFor } from '../../../config/routes';
+import GoogleEvents from '../../../components/GoogleEvents.astro';
+import EventCard from '../../../components/EventCard.astro';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+
+export const getStaticPaths = countyPaths;
+const site = siteFor(Astro.params.county);
+
+const calendar = site.calendar;
+const events = await eventsFor(site);
+---
+
+<SiteLayout title="Events" description={`Public meetings and upcoming events in ${site.countyName}.`}>
+  <header class="page-header">
+    <div class="container">
+      <h1>Events &amp; meetings</h1>
+      <p>Join a conversation, meet local volunteers, and take part in community life.</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="container">
+      {calendar ? <GoogleEvents calendar={calendar} /> : events.length ? (
+        <div class="event-list">
+          {events.map((event) => <EventCard event={event} />)}
+        </div>
+      ) : (
+        <p class="empty-state">No upcoming events are listed yet. <a href={site.base + '/contact'}>Contact us</a> to ask about the next public meeting.</p>
+      )}
+    </div>
+  </section>
+</SiteLayout>

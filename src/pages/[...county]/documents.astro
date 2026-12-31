@@ -1,8 +1,12 @@
 ---
-import SiteLayout from '../layouts/SiteLayout.astro';
+import { countyPaths, siteFor } from '../../config/routes';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+export const getStaticPaths = countyPaths;
+const site = siteFor(Astro.params.county);
 ---
 
-<SiteLayout title="Documents" description="Helpful public resources and documents for Cedar Valley County residents.">
+<SiteLayout title="Documents" description={`Helpful public resources and documents for ${site.countyName} residents.`}>
   <header class="page-header">
     <div class="container">
       <h1>Documents &amp; resources</h1>

@@ -1,6 +1,10 @@
 ---
-import SiteLayout from '../layouts/SiteLayout.astro';
-import { site } from '../config/site';
+import CountyContact from '../../components/CountyContact.astro';
+import { countyPaths, siteFor } from '../../config/routes';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+export const getStaticPaths = countyPaths;
+const site = siteFor(Astro.params.county);
 ---
 
 <SiteLayout title="Contact" description={`Contact the ${site.partyName} with questions or volunteer interest.`}>
@@ -13,14 +17,14 @@ import { site } from '../config/site';
   <section class="section">
     <div class="container prose">
       <h2>Reach the county party</h2>
-      <p>Email is the best way to get in touch with our volunteer team:</p>
-      <p><a class="button" href={`mailto:${site.contactEmail}`} data-county-field="email">{site.contactEmail}</a></p>
+      <p>Get in touch with our volunteer team.</p>
+      <p><CountyContact button /></p>
       <p>For volunteer interest, include the kinds of activities you would enjoy and a good way to reply. Please do not send confidential or sensitive information.</p>
       <p hidden data-county-field="phone"></p>
       <h2>Meet in person</h2>
       <p hidden data-county-field="address"></p>
       <p hidden data-county-field="hours"></p>
-      <p>Public meetings and community gatherings are listed on our <a href="/events">events page</a>. Meeting details can change, so check the listing before you travel.</p>
+      <p>Public meetings and community gatherings are listed on our <a href={site.base + '/events'}>events page</a>. Meeting details can change, so check the listing before you travel.</p>
     </div>
   </section>
 </SiteLayout>

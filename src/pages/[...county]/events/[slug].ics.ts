@@ -1,18 +1,13 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
 import {
   calendarDate,
   calendarEndDate,
   escapeCalendarText,
   foldCalendarLine,
-  upcomingEvents,
-} from '../../utils/events';
+} from '../../../utils/events';
 
-export async function getStaticPaths() {
-  if (import.meta.env.PUBLIC_GOOGLE_CALENDAR_ID?.trim()) return [];
-  const events = upcomingEvents(await getCollection('events'));
-  return events.map((event) => ({ params: { slug: event.id }, props: { event } }));
-}
+import { eventPaths } from '../../../utils/countyContent';
+export const getStaticPaths = eventPaths;
 
 const escape = escapeCalendarText;
 
@@ -39,7 +34,7 @@ export const GET: APIRoute = ({ props, site }) => {
   return new Response(`${lines.map(foldCalendarLine).join('\r\n')}\r\n`, {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
-      'Content-Disposition': `attachment; filename="${event.id}.ics"`,
+      'Content-Disposition': `attachment; filename="${event.slug}.ics"`,
     },
   });
 };

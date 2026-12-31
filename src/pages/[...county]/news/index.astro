@@ -1,12 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
-import SiteLayout from '../../layouts/SiteLayout.astro';
-import { recentNews } from '../../utils/news';
+import { newsFor } from '../../../utils/countyContent';
+import { countyPaths, siteFor } from '../../../config/routes';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
 
-const posts = recentNews(await getCollection('news'));
+export const getStaticPaths = countyPaths;
+const site = siteFor(Astro.params.county);
+
+const posts = await newsFor(site);
 ---
 
-<SiteLayout title="News" description="News and updates from the Cedar Valley County Republican Party.">
+<SiteLayout title="News" description={`News and updates from the ${site.partyName}.`}>
   <header class="page-header">
     <div class="container">
       <h1>News &amp; updates</h1>
@@ -23,9 +26,9 @@ const posts = recentNews(await getCollection('news'));
             </time>
             {post.data.author && ` · ${post.data.author}`}
           </p>
-          <h2><a href={`/news/${post.id}`}>{post.data.title}</a></h2>
+          <h2><a href={`${site.base}/news/${post.slug}`}>{post.data.title}</a></h2>
           <p>{post.data.description}</p>
-          <a href={`/news/${post.id}`}>Read the update</a>
+          <a href={`${site.base}/news/${post.slug}`}>Read the update</a>
         </article>
       )) : <p class="empty-state">No news has been published in the past year.</p>}
     </div>

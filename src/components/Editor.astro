@@ -1,6 +1,11 @@
 ---
-import { site } from '../config/site';
-import '../admin/editor.css';
+import { defaultFields } from '../admin/defaults';
+import { siteFor } from '../config/routes';
+import stylesheet from '../admin/editor.css?url';
+
+const site = siteFor(Astro.params.county);
+const fields = defaultFields(site);
+const requireEmail = !site.preview || Boolean(site.contactEmail);
 const sections = [
   [
     'Home',
@@ -30,9 +35,10 @@ const sections = [
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-county={site.slug} data-defaults={JSON.stringify(fields)}>
   <head>
     <meta charset="utf-8" />
+    <link rel="stylesheet" href={stylesheet} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Website editor | {site.shortName}</title>
@@ -41,7 +47,7 @@ const sections = [
     <header>
       <div>
         <strong>{site.shortName}</strong>
-        <a href="/" target="_blank" rel="noopener">
+        <a href={site.base + '/'} target="_blank" rel="noopener">
           View website ↗
         </a>
         <button hidden id="logout">
@@ -77,13 +83,13 @@ const sections = [
                 {inputs.map(([id, label, max, rows]) => (
                   <label>
                     {label}
-                    {i === 2 && id !== 'email' && <small>Optional</small>}
+                    {i === 2 && (id !== 'email' || !requireEmail) && <small>Optional</small>}
                     {rows === 1 ? (
                       <input
                         id={id}
                         type={id === 'email' ? 'email' : 'text'}
                         maxlength={max}
-                        required={i !== 2 || id === 'email'}
+                        required={i !== 2 || (id === 'email' && requireEmail)}
                       />
                     ) : (
                       <textarea id={id} rows={rows} maxlength={max} required={i !== 2}></textarea>
