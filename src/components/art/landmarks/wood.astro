@@ -1,0 +1,46 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+---
+
+<Landscape sun={[438, 207, 154]} palette="prairie" birds={[768, 122, 0.83]}>
+  <Woodland y={446} fall />
+  <path fill="var(--field)" d="M0 407L418 419 687 398 1000 439V650H0Z" />
+  <path fill="var(--forest)" d="M90 501Q385 415 861 469L1000 513 554 548 762 530 347 502Z" />
+  <path fill="var(--rust)" d="M328 287H902V454Q610 517 328 455Z" />
+  <path fill="url(#boards)" d="M328 287H902V454Q610 517 328 455Z" />
+  <path fill="var(--mid)" opacity=".61" d="M686 325L902 306V451L738 477Z" />
+  <path fill="var(--mid)" d="M289 314Q354 157 568 130H659Q859 166 942 314Q624 382 289 314Z" />
+  <path fill="var(--shade)" d="M298 311Q391 156 603 129Q483 166 429 333Z" />
+  <path fill="var(--ink-blue)" d="M638 126Q755 184 815 327L938 315Q871 162 638 126Z" />
+  <g fill="none" stroke="var(--light)" stroke-width="3">
+    <path d="M611 129Q444 161 365 320M610 129Q509 162 465 332M610 129Q573 171 560 340M614 129Q662 170 667 340M617 129Q743 181 769 332M625 129Q770 161 866 323" />
+  </g>
+  <path fill="var(--rust)" d="M552 87H679V150H552Z" />
+  <path fill="var(--ink-blue)" d="M525 95L610 43 705 95Z" />
+  <path
+    fill="var(--light)"
+    d="M544 95H687V105H544ZM540 147H696V157H540ZM289 305Q599 366 940 305L942 319Q595 383 293 317Z"
+  />
+  {[565, 597, 629, 661].map((x) => (
+    <path fill="var(--pane)" d={'M' + x + ' 111h12v28h-12Z'} />
+  ))}
+  {/* Leave a full bay clear above the doors, including the white gable. */}
+  {[-252, -201, -150, -99, 99, 150, 201, 252].map((offset) => {
+    const x = 615 + offset - 16.5;
+    const y = Math.round(372 - offset ** 2 / 2500);
+    return (
+      <g transform={'translate(' + x + ' ' + y + ')'}>
+        <path fill="var(--light)" d="M-3-4H36V31H-3Z" />
+        <path fill="var(--pane)" d="M0 0H13V27H0ZM18 0H32V27H18Z" />
+      </g>
+    );
+  })}
+  <path fill="var(--light)" d="M550 486V406L615 379 680 406V486Z" />
+  <path fill="var(--rust)" d="M565 486V417H666V486Z" />
+  <path stroke="var(--light)" stroke-width="7" d="M565 419L666 485M666 419L565 485M615 417V484" />
+  <path fill="var(--light)" d="M96 650L565 486H670L439 650Z" opacity=".82" />
+  <use href="#oak" transform="translate(307 529) scale(1.27)" fill="var(--forest)" />
+  <use href="#oak" transform="translate(921 542) scale(1.42)" fill="var(--pine)" />
+  <path fill="var(--pine)" d="M0 485L392 558 274 581 360 650H0ZM1000 506L571 577 466 650H1000Z" />
+</Landscape>

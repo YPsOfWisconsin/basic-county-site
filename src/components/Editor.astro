@@ -1,0 +1,138 @@
+---
+import { defaultFields } from '../admin/defaults';
+import { siteFor } from '../config/routes';
+import { deployPreview } from '../config/preview';
+import '../styles/theme.css';
+import stylesheet from '../admin/editor.css?url';
+
+const site = siteFor(Astro.params.county);
+const fields = defaultFields(site);
+const requireEmail = !site.preview || Boolean(site.contactEmail);
+const sections = [
+  [
+    'Home',
+    [
+      ['headline', 'Headline', 120, 1],
+      ['intro', 'Introduction', 600, 4],
+    ],
+  ],
+  [
+    'About',
+    [
+      ['mission', 'Our mission', 3000, 7],
+      ['leadership', 'Leadership and meetings', 3000, 4],
+      ['community', 'Our community', 3000, 4],
+    ],
+  ],
+  [
+    'Contact',
+    [
+      ['email', 'Public email', 254, 1],
+      ['phone', 'Phone', 40, 1],
+      ['address', 'Meeting address', 250, 2],
+      ['hours', 'Office hours', 250, 2],
+    ],
+  ],
+] as const;
+---
+
+<!doctype html>
+<html lang="en" data-county={site.slug} data-defaults={JSON.stringify(fields)}>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href={stylesheet} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Website editor | {site.shortName}</title>
+  </head>
+  <body>
+    <header>
+      <div>
+        <strong>{site.shortName}</strong>
+        <a href={site.base + '/'} target="_blank" rel="noopener">
+          View website ↗
+        </a>
+        <button hidden id="logout">
+          Sign out
+        </button>
+      </div>
+    </header>
+    <main>
+      <h1>{deployPreview ? 'Website editor demo' : 'Website editor'}</h1>
+      <p id="message" role="status">
+        {deployPreview ? 'Loading sample content…' : 'Checking editor access…'}
+      </p>
+      <div hidden id="login"></div>
+      <button hidden id="enter-preview">
+        Open local preview
+      </button>
+      <form hidden novalidate>
+        <nav aria-label="Pages">
+          {sections.map(([name], i) => (
+            <button type="button" aria-pressed={i === 0}>
+              {name}
+            </button>
+          ))}
+          {!deployPreview && (
+            <a href="https://calendar.google.com/calendar/" target="_blank" rel="noopener">
+              Google Calendar ↗
+            </a>
+          )}
+        </nav>
+        <article>
+          <fieldset>
+            {sections.map(([name, inputs], i) => (
+              <section hidden={i !== 0}>
+                <h2>{name} page</h2>
+                {inputs.map(([id, label, max, rows]) => (
+                  <label>
+                    {label}
+                    {i === 2 && (id !== 'email' || !requireEmail) && <small>Optional</small>}
+                    {rows === 1 ? (
+                      <input
+                        id={id}
+                        type={id === 'email' ? 'email' : 'text'}
+                        maxlength={max}
+                        required={i !== 2 || (id === 'email' && requireEmail)}
+                      />
+                    ) : (
+                      <textarea id={id} rows={rows} maxlength={max} required={i !== 2}></textarea>
+                    )}
+                  </label>
+                ))}
+                {i === 0 && (
+                  <div class="upload">
+                    <label>
+                      County photo <small>JPEG, PNG or WebP up to 8 MB</small>
+                      <input type="file" accept="image/jpeg,image/png,image/webp" id="file" />
+                    </label>
+                    <div hidden id="picture">
+                      <img alt="Selected county photo" id="preview" />
+                      <button type="button" id="remove">
+                        Remove photo
+                      </button>
+                      <label>
+                        Describe the photo for screen readers
+                        <input id="alt" maxlength="180" />
+                      </label>
+                    </div>
+                  </div>
+                )}
+              </section>
+            ))}
+          </fieldset>
+          <footer>
+            <span role="status" id="status"></span>
+            <button type="button" id="reset" disabled>
+              Discard
+            </button>
+            <button class="primary" disabled id="save">
+              Save
+            </button>
+          </footer>
+        </article>
+      </form>
+    </main>
+    <script src="../admin/editor.ts"></script>
+  </body>
+</html>

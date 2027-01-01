@@ -1,0 +1,9 @@
+---
+import Home from '../../components/Home.astro';
+import Directory from '../../components/Directory.astro';
+import { directoryPaths, multi } from '../../config/routes';
+
+export const getStaticPaths = directoryPaths;
+---
+
+{multi && !Astro.params.county ? <Directory /> : <Home />}

@@ -1,0 +1,283 @@
+---
+import type { directory } from '../config/directory.mjs';
+interface Props {
+  entries: ReturnType<typeof directory>;
+}
+const { entries } = Astro.props;
+// Labels follow the long axis in narrow counties. Pull small coastal labels out over the lake.
+const angles: Record<string, number> = {
+  ashland: -90,
+  iron: 40,
+  door: -55,
+  trempealeau: -90,
+  buffalo: 53,
+  adams: -90,
+  juneau: -90,
+  washington: -90,
+  calumet: -90,
+  'green-lake': -90,
+  crawford: 26,
+  kewaunee: -85,
+  marinette: 60,
+};
+const offsets: Record<string, [number, number]> = {
+  door: [734, 400],
+  ashland: [284, 158],
+  milwaukee: [746, 760],
+  ozaukee: [737, 690],
+  'green-lake': [510, 609],
+  'la-crosse': [227, 585],
+  florence: [586, 224],
+  iron: [346, 152],
+  pepin: [123, 454],
+  bayfield: [217, 108],
+  trempealeau: [198, 511],
+  buffalo: [143, 503],
+  calumet: [619, 560],
+  crawford: [258, 709],
+  kewaunee: [698, 477],
+  kenosha: [650, 841],
+  manitowoc: [674, 540],
+  menominee: [547, 383],
+  oconto: [609, 390],
+  washburn: [147, 218],
+  marquette: [461, 607],
+  sheboygan: [658, 624],
+};
+const widths: Record<string, number> = {
+  'green-lake': 54,
+  'la-crosse': 52,
+  menominee: 59,
+  kewaunee: 53,
+  calumet: 51,
+  washington: 56,
+  manitowoc: 54,
+  sheboygan: 49,
+  marquette: 46,
+  waupaca: 54,
+  winnebago: 55,
+  waukesha: 54,
+  kenosha: 53,
+  ashland: 65,
+  trempealeau: 83,
+  crawford: 49,
+  washburn: 55,
+  jefferson: 54,
+  oconto: 44,
+};
+---
+
+<div class="map">
+  <a class="skip-link" href="#county-search">
+    Skip to county list
+  </a>
+  <div class="controls" hidden>
+    <button type="button" id="zoom-in" aria-label="Zoom in">
+      +
+    </button>
+    <button type="button" id="zoom-out" aria-label="Zoom out" disabled>
+      −
+    </button>
+  </div>
+  <div class="viewport">
+    <svg viewBox="-20 -15 845 890" role="group" aria-label="Wisconsin counties">
+      <text class="lake" x="398" y="51">
+        Lake Superior
+      </text>
+      <text class="lake" transform="translate(763 566) rotate(-76)">
+        Lake Michigan
+      </text>
+      {entries.map(({ slug, shape, name, href, kind, local }) => {
+        if (!shape) return null;
+        const [x, y] = offsets[slug] || [shape.x, shape.y];
+        const coast = ['milwaukee', 'ozaukee'].includes(slug);
+        return (
+          <a href={href} data-slug={slug} class:list={{ local, coast }} aria-label={name + ', ' + kind}>
+            <title>{name} · {kind}</title>
+            <path d={shape.d} />
+            {coast && <line x1={shape.x} y1={shape.y} x2={x - 43} y2={y} />}
+            <text
+              transform={`translate(${x} ${y}) rotate(${angles[slug] || 0})`}
+              textLength={widths[slug]}
+              lengthAdjust="spacingAndGlyphs"
+              class:list={{ compact: shape.name.length > 7 || slug === 'pepin' }}
+            >
+              {shape.name}
+            </text>
+          </a>
+        );
+      })}
+    </svg>
+  </div>
+  <div class="legend">
+    <span>
+      <i></i>
+      {entries.every((c) => !c.local || c.kind === 'Preview') ? 'Local preview' : 'Hosted here'}
+    </span>
+    <span>
+      <i></i>External site ↗
+    </span>
+  </div>
+</div>
+
+<style>
+  .map {
+    position: relative;
+    isolation: isolate;
+    border-radius: 16px;
+    background: #eef5f7;
+    border: 1px solid #d7e2e6;
+    overflow: hidden;
+  }
+  .viewport {
+    overflow: auto;
+    max-height: var(--map-height);
+    scrollbar-width: thin;
+  }
+  .map:is([data-zoom='2'], [data-zoom='3']) .viewport {
+    overscroll-behavior: contain;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: var(--map-height);
+    text-anchor: middle;
+  }
+  .map[data-zoom='2'] svg {
+    width: 200%;
+    height: calc(2 * var(--map-height));
+  }
+  .map[data-zoom='3'] svg {
+    width: 300%;
+    height: calc(3 * var(--map-height));
+  }
+  path {
+    fill: #bed7df;
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  text {
+    font:
+      600 15px Arial,
+      sans-serif;
+    dominant-baseline: central;
+    fill: #17384e;
+    cursor: pointer;
+    user-select: none;
+  }
+  text.compact {
+    font-size: 13px;
+  }
+  .lake {
+    fill: #30647b;
+    font:
+      italic 16px Georgia,
+      serif;
+    letter-spacing: 1px;
+    cursor: default;
+  }
+  line {
+    stroke: #4f7388;
+    stroke-width: 1.6;
+  }
+  .local path {
+    fill: #20597c;
+  }
+  .local:not(.coast) text {
+    fill: white;
+  }
+  a {
+    text-decoration: none;
+  }
+  a.dim {
+    opacity: 0.34;
+  }
+  a:is(:hover, :focus-visible, .highlight) {
+    opacity: 1;
+    outline: none;
+  }
+  a:focus-visible path {
+    stroke: var(--color-navy);
+    stroke-width: 4;
+  }
+  a:is(:hover, :focus-visible, .highlight) path {
+    fill: var(--color-red);
+  }
+  a:is(:hover, :focus-visible, .highlight):not(.coast) text {
+    fill: white;
+  }
+  .coast:is(:hover, :focus-visible, .highlight) text {
+    fill: var(--color-red);
+  }
+  .controls:not([hidden]) {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 1;
+    display: grid;
+    border: 1px solid #cddce1;
+    box-shadow: 0 2px 5px #15334b10;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  button {
+    background: white;
+    width: 38px;
+    height: 38px;
+    font: 22px Arial;
+    cursor: pointer;
+    color: #163953;
+    border: none;
+  }
+  button:disabled {
+    color: #adbac4;
+    cursor: default;
+  }
+  button + button {
+    border-top: 1px solid #cddce1;
+  }
+  .legend {
+    display: flex;
+    gap: 1.4rem;
+    justify-content: center;
+    padding: 12px 4px 16px;
+    font-size: 0.87rem;
+    color: #2e4c60;
+  }
+  i {
+    display: inline-block;
+    height: 0.82rem;
+    width: 0.82rem;
+    border-radius: 3px;
+    vertical-align: -1px;
+    background: #20597c;
+    margin-right: 0.45rem;
+  }
+  span + span i {
+    background: #bed7df;
+  }
+</style>
+<script>
+  const map = document.querySelector<HTMLElement>('.map');
+  if (map) {
+    const viewport = map.querySelector<HTMLElement>('.viewport')!;
+    const plus = map.querySelector<HTMLButtonElement>('#zoom-in')!;
+    const minus = map.querySelector<HTMLButtonElement>('#zoom-out')!;
+    map.querySelector<HTMLElement>('.controls')!.hidden = false;
+    let level = 1;
+    const zoom = (step: number) => {
+      const scale = (level + step) / level;
+      level += step;
+      const x = (viewport.scrollLeft + viewport.clientWidth / 2) * scale;
+      const y = (viewport.scrollTop + viewport.clientHeight / 2) * scale;
+      map.dataset.zoom = String(level);
+      viewport.scrollLeft = x - viewport.clientWidth / 2;
+      viewport.scrollTop = y - viewport.clientHeight / 2;
+      plus.disabled = level === 3;
+      minus.disabled = level === 1;
+    };
+    plus.onclick = () => zoom(1);
+    minus.onclick = () => zoom(-1);
+  }
+</script>

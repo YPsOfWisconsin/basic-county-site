@@ -1,0 +1,9 @@
+---
+import Editor from '../../components/Editor.astro';
+import Directory from '../../components/Directory.astro';
+import { directoryPaths, multi } from '../../config/routes';
+
+export const getStaticPaths = directoryPaths;
+---
+
+{multi && !Astro.params.county ? <Directory admin /> : <Editor />}

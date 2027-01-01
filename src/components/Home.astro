@@ -1,0 +1,127 @@
+---
+import { defaultFields } from '../admin/defaults';
+import { eventsFor, newsFor } from '../utils/countyContent';
+import { siteFor } from '../config/routes';
+import { deployPreview } from '../config/preview';
+import SampleEvents from './SampleEvents.astro';
+import GoogleEvents from '../components/GoogleEvents.astro';
+import EventCard from '../components/EventCard.astro';
+import Arrow from './Arrow.astro';
+import CountyHero from './CountyHero.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const site = siteFor(Astro.params.county);
+const fields = defaultFields(site);
+
+const calendar = site.calendar;
+const events = (await eventsFor(site)).slice(0, 3);
+const news = (await newsFor(site)).slice(0, 2);
+---
+
+<SiteLayout title={site.partyName}>
+  <CountyHero />
+
+  {(deployPreview || calendar || events.length > 0) && (
+    <section class="section upcoming">
+      <div class="container">
+        <div class="section-heading">
+          <h2>Upcoming events</h2>
+          <a class="text-link" href={site.base + '/events/'}>
+            All events <Arrow />
+          </a>
+        </div>
+        {deployPreview && !events.length ? (
+          <SampleEvents />
+        ) : calendar ? (
+          <GoogleEvents calendar={calendar} limit={3} />
+        ) : (
+          <div class="event-list">
+            {events.map((event) => (
+              <EventCard event={event} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section class="section section-muted">
+    <div class="container">
+      <div class="local-intro">
+        <div>
+          <h2 data-county-field="headline">{fields.headline}</h2>
+          <p data-county-field="intro">{fields.intro}</p>
+          {(site.membershipUrl || site.donationUrl) && (
+            <div class="button-row">
+              {site.membershipUrl && (
+                <a class="button" href={site.membershipUrl} rel="noreferrer">
+                  Membership
+                </a>
+              )}
+              {site.donationUrl && (
+                <a class="button button-secondary" href={site.donationUrl} rel="noreferrer">
+                  Support the party
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+        <img hidden data-county-photo class="county-photo" alt="" />
+      </div>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Our mission</h3>
+          <p>
+            We bring people together around civic responsibility, individual opportunity, and responsive local
+            government.
+          </p>
+          <a href={site.base + '/about'}>Meet the county party</a>
+        </article>
+        <article class="card">
+          <h3>Make a difference</h3>
+          <p>Whether you have an hour or a few weekends, there is a useful way to lend a hand.</p>
+          <a href={site.base + '/get-involved'}>Explore volunteer opportunities</a>
+        </article>
+        <article class="card">
+          <h3>Stay connected</h3>
+          <p>Join a public meeting, meet local neighbors, and hear what is happening in the county.</p>
+          <a href={site.base + '/contact'}>Contact our team</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {news.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <h2>From the community</h2>
+            <p>Notes and updates from your local Republican organization.</p>
+          </div>
+          <a href={site.base + '/news'}>All news</a>
+        </div>
+        <div class="card-grid">
+          {news.map((post) => (
+            <article class="card">
+              <p class="card-meta">
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {post.data.pubDate.toLocaleDateString('en-US', {
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric',
+                    timeZone: 'UTC',
+                  })}
+                </time>
+              </p>
+              <h3>
+                <a href={`${site.base}/news/${post.slug}`}>{post.data.title}</a>
+              </h3>
+              <p>{post.data.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</SiteLayout>

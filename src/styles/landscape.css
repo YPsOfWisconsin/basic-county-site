@@ -1,0 +1,381 @@
+/* The landmark and its palette share one drawing for day and dusk. */
+.hero {
+  --ink: var(--color-navy);
+  --paper: var(--color-paper);
+  --accent: var(--color-red);
+  --light: #fff8dc;
+  --shade: #8fb3be;
+  --sky: #93c7d5;
+  --haze: #f9e8c8;
+  --sun: #ef4936;
+  --cloud: var(--color-paper);
+  --mid: #194662;
+  --water: #53a4b7;
+  --forest: #527969;
+  --foam: #dcf0e8;
+  --flock: #0b213b;
+  --beam: 0;
+  --title: clamp(108px, 10vw, 158px);
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--paper);
+  border-bottom: 1px solid #0b213b24;
+}
+[data-scene='night'] .hero {
+  --ink: var(--color-paper);
+  --paper: var(--color-navy);
+  --accent: #ff9e82;
+  --light: #f8ddab;
+  --shade: #60829e;
+  --sky: #102c51;
+  --haze: #bb695f;
+  --sun: #ffb55c;
+  --cloud: #925963;
+  --mid: #0b203a;
+  --water: #345872;
+  --forest: #234751;
+  --foam: #adbbce;
+  --flock: #07182e;
+  --beam: 0.47;
+}
+.scene-art {
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  height: 100%;
+  width: auto;
+  right: 0;
+  bottom: 0;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/images/grain.svg');
+  opacity: 0.15;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: -1;
+}
+.countryside .scene-art {
+  height: auto;
+  width: 71%;
+  max-width: 1200px;
+}
+[data-scene='night'] .countryside .scene-art {
+  filter: brightness(0.84) saturate(0.86) hue-rotate(12deg);
+}
+.hero-inner {
+  padding-block: clamp(39px, 3.55vw, 66px);
+}
+.eyebrow,
+.landmark-label {
+  font-weight: 850;
+  line-height: 1.4;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.eyebrow {
+  font-size: clamp(11px, 1vw, 15px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.eyebrow:before,
+.upcoming h2:before {
+  content: '';
+  width: 36px;
+  height: 4px;
+  background: var(--accent);
+  transform: skew(-22deg);
+}
+.hero h1 {
+  font: 400 var(--title)/0.995 var(--font-display);
+  letter-spacing: -0.015em;
+  margin: 20px 0 28px;
+  max-width: 48%;
+  text-transform: uppercase;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.hero h1 span {
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  width: fit-content;
+  line-height: 1;
+}
+.hero h1 svg {
+  width: 0.41em;
+  height: 0.41em;
+  color: var(--accent);
+  transform: rotate(7deg);
+  flex: none;
+}
+.long-name h1 span {
+  font-size: 0.74em;
+}
+.extra-long-name h1 span {
+  font-size: 0.55em;
+}
+.hero-links,
+.text-link {
+  display: flex;
+  align-items: center;
+  gap: 27px;
+  font-weight: 800;
+}
+.text-link {
+  color: inherit;
+  text-decoration: none;
+  gap: 10px;
+  white-space: nowrap;
+}
+.text-link:hover {
+  color: #ac1e28;
+  text-decoration: underline;
+}
+[data-scene='night'] .hero .text-link:hover {
+  color: white;
+}
+.hero-links .button {
+  gap: 13px;
+  line-height: 1.5;
+  padding: 13px 20px;
+}
+.landmark-label {
+  position: absolute;
+  bottom: 21px;
+  right: 3.6%;
+  font-size: 10px;
+  color: white;
+  background: var(--color-navy);
+  padding: 6px 10px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+}
+@media (min-width: 1650px) {
+  .scene-art {
+    right: calc((100% - 1650px) / 2);
+    mask-image: linear-gradient(90deg, #000 81%, transparent);
+  }
+}
+@media (max-width: 1100px) {
+  .hero {
+    --title: clamp(87px, 10vw, 115px);
+  }
+  .scene-art {
+    right: -5%;
+  }
+  .hero-inner {
+    padding: 38px 0;
+  }
+}
+@media (max-width: 940px) {
+  .scene-art {
+    right: -10%;
+  }
+  .landmark-label {
+    font-size: 9px;
+    bottom: 12px;
+  }
+  .hero-links {
+    font-size: 15px;
+    gap: 16px;
+  }
+  .hero-links .button {
+    padding: 11px 13px;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    --title: 12.8vw;
+  }
+  .hero-inner {
+    padding: 30px 0;
+  }
+  .scene-art {
+    width: 89%;
+    height: auto;
+    right: -9%;
+  }
+  .hero-links {
+    align-items: start;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .hero-links a {
+    font-size: 14px;
+  }
+  .hero h1 {
+    margin: 16px 0 23px;
+  }
+  .eyebrow {
+    font-size: 10px;
+    gap: 8px;
+  }
+  .eyebrow:before {
+    width: 22px;
+  }
+  .landmark-label {
+    display: none;
+  }
+}
+@media (min-width: 581px) and (max-width: 1100px) {
+  .panorama {
+    right: -2%;
+  }
+}
+@media (min-width: 581px) and (max-width: 760px) {
+  .panorama {
+    width: 70%;
+    mask-image: linear-gradient(transparent, #000 8%);
+  }
+  .panorama + .hero-inner {
+    --title: 10.8vw;
+  }
+}
+@media (max-width: 580px) {
+  .hero {
+    --title: 17.8vw;
+    background: linear-gradient(var(--paper) 60%, var(--sky));
+  }
+  .hero-inner {
+    padding-block: 29px 38vw;
+  }
+  .hero h1 {
+    max-width: 91%;
+  }
+  .scene-art {
+    width: 108%;
+    right: -14%;
+    mask-image: linear-gradient(transparent, #000 15%);
+  }
+  /* Leave both towers and the full wingspan visible below the links. */
+  .panorama {
+    width: 103%;
+    right: -3%;
+    mask-image: linear-gradient(transparent, #000 8%);
+  }
+  .panorama + .hero-inner {
+    padding-bottom: 69vw;
+  }
+  .panorama + .hero-inner .hero-links {
+    flex-direction: row;
+    align-items: center;
+  }
+  .countryside .scene-art {
+    width: 105%;
+    right: -5%;
+  }
+  .countryside {
+    background: linear-gradient(var(--paper) 60%, var(--haze));
+  }
+  .hero-links {
+    gap: 15px;
+  }
+  .hero-links .text-link {
+    min-height: 39px;
+  }
+  .hero-links .button {
+    padding: 10px 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero {
+    transition:
+      background-color 0.55s ease,
+      color 0.55s ease;
+  }
+  .scene-art :is(path, circle, g, stop) {
+    transition:
+      fill 0.65s ease,
+      stop-color 0.65s ease,
+      opacity 0.65s ease;
+  }
+  .eyebrow:before,
+  .hero h1 svg {
+    transition:
+      background-color 0.55s ease,
+      color 0.55s ease;
+  }
+  .text-link:hover .arrow,
+  .nav-action:hover .arrow {
+    transform: translateX(4px);
+  }
+  .arrow {
+    transition: transform 0.16s ease;
+  }
+  .hero h1 {
+    animation: arrive 0.32s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+  @keyframes arrive {
+    from {
+      transform: translateY(9px);
+      opacity: 0.22;
+    }
+  }
+}
+
+/* Local pigments for the travel-poster scenes. */
+.hero {
+  --ink-blue: #0b213b;
+  --amber: #e6ab4f;
+  --rust: #b5442c;
+  --pine: #183f42;
+  --field: #abba70;
+  --stone: #bd7452;
+  --pane: #194662;
+  --night: 0;
+}
+.hero .prairie {
+  --sky: #9ccdd1;
+  --haze: #ffdfad;
+  --forest: #61855c;
+}
+.hero .north {
+  --sky: #6bb6ba;
+  --haze: #ffebc2;
+  --forest: #2d7468;
+}
+.hero .autumn {
+  --sky: #78b9cb;
+  --haze: #ffe2ad;
+  --water: #43899a;
+}
+.hero .marsh {
+  --sky: #adcfc2;
+  --haze: #fff2ca;
+  --water: #62a5a1;
+}
+[data-scene='night'] .hero {
+  --amber: #bd6c35;
+  --rust: #7e3237;
+  --pine: #0b2c38;
+  --field: #557360;
+  --stone: #884553;
+  --pane: #ffbf6d;
+  --night: 0.93;
+}
+[data-scene='night'] .hero .prairie {
+  --sky: #1b3054;
+  --haze: #ec8b57;
+  --forest: #213c49;
+}
+[data-scene='night'] .hero .north {
+  --sky: #0b2644;
+  --haze: #7083a4;
+  --forest: #184453;
+}
+[data-scene='night'] .hero .autumn {
+  --sky: #252748;
+  --haze: #d3634d;
+  --water: #40516b;
+}
+[data-scene='night'] .hero .marsh {
+  --sky: #293552;
+  --haze: #e69b72;
+  --water: #475977;
+}

@@ -1,0 +1,44 @@
+---
+import Landscape from '../Landscape.astro';
+---
+
+<Landscape sun={[476, 209, 145]} palette="autumn" birds={[742, 114, 1.1]}>
+  <!-- Layers of Mississippi bluffs, with the Wisconsin River entering from the right. -->
+  <path fill="var(--shade)" d="M0 296L170 242 257 243 380 290 492 295 691 233 854 215 1000 268V405H0Z" />
+  <path fill="var(--forest)" d="M0 331L211 281 296 282 378 320 541 313 702 281 876 258 1000 280V404H0Z" />
+  <path fill="var(--mid)" d="M0 285L178 313 271 298 439 346 667 342 848 299 1000 308V650H0Z" />
+  <path
+    fill="var(--water)"
+    d="M0 343L437 327Q715 338 582 373L426 401Q657 365 1000 318V345Q746 363 505 445Q734 485 1000 459V602Q616 547 304 589Q108 562 289 459L490 373 579 350Z"
+  />
+  <path
+    fill="var(--light)"
+    d="M142 338L483 333 609 350 511 376 554 351ZM363 411L682 373 550 401 255 479ZM596 418L916 354 764 391ZM234 510L504 490 388 512Z"
+  />
+  <path
+    fill="var(--forest)"
+    d="M203 517Q439 440 580 477L732 513 488 497 324 535ZM394 393L528 367 473 394ZM622 357L744 324 900 322ZM295 445L448 409 392 439Z"
+  />
+  <path fill="var(--amber)" d="M260 515L443 472 561 489 411 483ZM634 401L732 370 782 373Z" />
+  <path
+    fill="var(--pine)"
+    d="M0 348Q319 357 365 399L275 481 0 526ZM630 466L836 383 989 360 1000 388V650L666 626Z"
+  />
+  <path fill="var(--ink-blue)" d="M312 650L552 525 638 443 780 431 811 399 1000 389V650Z" />
+  <path
+    fill="var(--stone)"
+    d="M403 650L500 564 551 553 647 447 765 438 682 490 614 497 625 560 526 595 574 604Z"
+  />
+  <path
+    fill="var(--amber)"
+    d="M506 559L640 442 780 425 747 453 646 466 601 500 570 547ZM413 635L550 564 518 596Z"
+  />
+  <path fill="url(#lines)" d="M390 650L622 456H706L529 650Z" />
+  <g fill="var(--ink-blue)">
+    <use href="#spruce" transform="translate(914 530) scale(3.5)" />
+    <use href="#spruce" transform="translate(806 492) scale(2.15)" />
+    <use href="#spruce" transform="translate(260 631) scale(1.55)" />
+  </g>
+  <use href="#oak" transform="translate(927 626) scale(1.3)" fill="var(--rust)" />
+  <use href="#oak" transform="translate(731 583) scale(1.1)" fill="var(--amber)" />
+</Landscape>

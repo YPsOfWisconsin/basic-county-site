@@ -1,4 +1,4 @@
-// One configured public calendar per site. Visitors cannot select an upstream URL or calendar.
+import { calendarFor } from '../../src/config/registry.mjs';
 export async function readEvents(env, request = fetch, now = new Date()) {
   const id = env.PUBLIC_GOOGLE_CALENDAR_ID?.trim();
   const key = env.GOOGLE_CALENDAR_API_KEY?.trim();
@@ -36,7 +36,7 @@ export async function readEvents(env, request = fetch, now = new Date()) {
 export async function calendarResponse(env, request = fetch) {
   try {
     const events = await readEvents(env, request);
-    return Response.json(events, { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=300' } });
+    return Response.json(events, { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=300', 'Netlify-Vary': 'query=county' } });
   } catch {
     return Response.json({ error: 'Calendar unavailable' }, {
       status: 503, headers: { 'Cache-Control': 'no-store' },
@@ -44,6 +44,14 @@ export async function calendarResponse(env, request = fetch) {
   }
 }
 
-export default async function handler() {
-  return calendarResponse(process.env);
+// Only resolve known slugs. The browser never chooses an upstream calendar ID.
+export function countyEvents(url, env, request = fetch) {
+  const id = calendarFor(env, new URL(url).searchParams.get('county'));
+  if (!id) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  return calendarResponse({ ...env, PUBLIC_GOOGLE_CALENDAR_ID: id }, request);
+}
+
+export default async function handler(request, context) {
+  if (context?.deploy?.context === 'deploy-preview') return new Response(null, { status: 404 });
+  return countyEvents(request.url, process.env);
 }

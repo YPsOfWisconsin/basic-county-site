@@ -1,0 +1,51 @@
+---
+import Landscape from '../Landscape.astro';
+import Water from '../Water.astro';
+---
+
+<Landscape sun={[620, 235, 171]} palette="marsh">
+  <defs>
+    <g id="crane">
+      <path
+        fill="var(--ink-blue)"
+        d="M-152 13L-62-3Q-43-21-15-16Q23-8 68-21L114-37 129-35 166-31 126-28Q117-21 103-23Q23 0-7 3L-61 4-49-1-148 19-82 4Z"
+      />
+      <path fill="var(--mid)" d="M-35-8L-117-111-92-96-114-127-87-110-97-135-57-109-32-61 4-27 13-10Z" />
+      <path
+        fill="var(--ink-blue)"
+        d="M-42-11L-115-35-156-80-124-65-145-91-111-71-129-102-87-69-94-89-51-53 12-8Z"
+      />
+      <path fill="var(--shade)" d="M-74-53L-4-20 9-10-33-13Z" />
+      <path fill="var(--rust)" d="M95-29Q111-44 127-35L115-29Z" />
+    </g>
+    <g id="reeds">
+      {Array.from({ length: 9 }, (_, i) => (
+        <g transform={'rotate(' + (i * 8 - 29) + ') scale(' + (0.48 + ((i * 7) % 10) * 0.07) + ')'}>
+          <path d="M0 0Q8-131 54-132Q32-119 0 0Q-4-126-40-170Q5-143 5-58L-2-215H3L7 0Z" />
+          <rect x="-7" y="-241" rx="6" width="14" height="59" />
+        </g>
+      ))}
+    </g>
+  </defs>
+  <use href="#crane" transform="translate(604 258) rotate(-3) scale(.9)" />
+  <use href="#crane" transform="translate(825 175) scale(.49)" />
+  <use href="#crane" transform="translate(395 310) scale(.37)" />
+  <path fill="var(--forest)" d="M0 392L151 343 252 353 401 379 527 384 718 355 890 366 1000 322V428H0Z" />
+  <path fill="var(--amber)" d="M0 394L210 376 402 397 617 386 792 398 1000 371V430H0Z" />
+  <Water y={410} reflection={599} />
+  <path
+    fill="var(--pine)"
+    d="M112 416L527 430 378 449 457 458 165 449ZM744 476L965 455 845 444 1000 431V650H499L814 566 609 552 905 514Z"
+  />
+  <path fill="var(--amber)" d="M130 483L436 502 262 527 547 539 287 600 0 650V473Z" />
+  <g fill="var(--pine)">
+    <use href="#reeds" transform="translate(281 617) scale(.77)" />
+    <use href="#reeds" transform="translate(367 674) scale(.61)" />
+    <use href="#reeds" transform="translate(909 525) scale(.8)" />
+  </g>
+  <g fill="var(--ink-blue)">
+    <use href="#reeds" transform="translate(816 656)" />
+    <use href="#reeds" transform="translate(977 652) scale(1.49)" />
+  </g>
+  <use href="#reeds" transform="translate(749 689) scale(.71)" fill="var(--amber)" />
+</Landscape>

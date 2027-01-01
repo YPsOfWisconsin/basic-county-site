@@ -1,0 +1,29 @@
+---
+import CountyContact from '../../components/CountyContact.astro';
+import { countyPaths } from '../../config/routes';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+export const getStaticPaths = countyPaths;
+---
+
+<SiteLayout title="Privacy policy" description="How this static website handles visitor information.">
+  <header class="page-header">
+    <div class="container">
+      <h1>Privacy policy</h1>
+      <p>Last updated: December 30, 2026</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="container prose">
+      <h2>Information on this site</h2>
+      <p>Public pages can be read without an account. Where enabled, Netlify stores published text and photos. The editor uses Google Sign-In to verify the administrator’s email against a private list. The editor holds the Google identity token in memory until the page reloads or closes. If you contact us by email, your email provider and the recipient handle that message under their own privacy practices.</p>
+      <h2>External services and links</h2>
+      <p>Links to third-party sites, social networks, registration services, and donation processors are operated by those organizations. Their privacy policies apply when you visit or use their services. This site does not receive payment details through its donation link.</p>
+      <h2>Hosting</h2>
+      <p>The hosting provider may process standard technical information such as IP addresses in server logs for security and delivery. Contact the site operator for details about the provider and its retention practices.</p>
+      <h2>Questions</h2>
+      <p>For privacy questions, contact <CountyContact />.</p>
+      <p>Before adding forms, analytics, embedded media, or other third-party tools, update this notice to describe what they collect and how to reach the responsible organization.</p>
+    </div>
+  </section>
+</SiteLayout>

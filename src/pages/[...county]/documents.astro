@@ -1,0 +1,29 @@
+---
+import { countyPaths, siteFor } from '../../config/routes';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+export const getStaticPaths = countyPaths;
+const site = siteFor(Astro.params.county);
+---
+
+<SiteLayout title="Documents" description={`Helpful public resources and documents for ${site.countyName} residents.`}>
+  <header class="page-header">
+    <div class="container">
+      <h1>Documents &amp; resources</h1>
+      <p>Public references for residents, along with a place for current county party documents.</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="container prose">
+      <h2>County party documents</h2>
+      <p>Current local materials such as the county platform, meeting notices, and public committee information will be added here after they are reviewed and approved.</p>
+      <p>To publish a document, place the approved file in <code>public/documents/</code> and add a link on this page. Only publish material intended for public access.</p>
+      <h2>Helpful election information</h2>
+      <ul>
+        <li><a href="https://www.usa.gov/voting" rel="noreferrer">USA.gov: voting and elections</a></li>
+        <li><a href="https://www.fec.gov/help-candidates-and-committees/" rel="noreferrer">Federal Election Commission: candidate and committee guidance</a></li>
+      </ul>
+      <p class="muted">For registration, polling-place, and local election questions, confirm details with your official state and county election offices.</p>
+    </div>
+  </section>
+</SiteLayout>

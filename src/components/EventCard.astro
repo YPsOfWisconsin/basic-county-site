@@ -1,9 +1,13 @@
 ---
+import EventRow from './EventRow.astro';
 import type { CollectionEntry } from 'astro:content';
 import { calendarDate, calendarEndDate } from '../utils/events';
+import { siteFor } from '../config/routes';
+
+const site = siteFor(Astro.params.county);
 
 interface Props {
-  event: CollectionEntry<'events'>;
+  event: CollectionEntry<'events'> & { slug: string };
 }
 
 const { event } = Astro.props;
@@ -17,19 +21,16 @@ googleCalendarUrl.searchParams.set('details', event.data.description);
 googleCalendarUrl.searchParams.set('location', event.data.location);
 ---
 
-<article class="event-card">
-  <div class="event-date">
-    <time datetime={event.data.date.toISOString()}>
-      {event.data.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
-    </time>
-  </div>
-  <div>
-    <h2><a href={`/events/${event.id}`}>{event.data.title}</a></h2>
-    <p class="card-meta">{event.data.location}</p>
-    <p>{event.data.description}</p>
-    <div class="event-links">
-      <a href={googleCalendarUrl.toString()} target="_blank" rel="noreferrer">Add to Google Calendar</a>
-      <a href={`/events/${event.id}.ics`}>Download .ics</a>
-    </div>
-  </div>
-</article>
+<EventRow
+  date={event.data.date}
+  range={new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).formatRange(
+    event.data.date,
+    event.data.endDate ?? event.data.date,
+  )}
+  location={event.data.location}
+  title={event.data.title}
+  href={site.base + '/events/' + event.slug}
+  description={event.data.description}
+  google={googleCalendarUrl.toString()}
+  ics={site.base + '/events/' + event.slug + '.ics'}
+/>

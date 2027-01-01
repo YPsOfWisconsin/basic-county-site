@@ -1,0 +1,56 @@
+---
+interface Props {
+  y?: number;
+  reflection?: number;
+}
+const { y = 440, reflection } = Astro.props;
+// Fixed positions avoid a new random texture on every build.
+const strokes = Array.from({ length: 85 }, (_, i) => {
+  const x = (i * 283) % 981,
+    row = (i * i * 11 + i * 83) % 213;
+  return (
+    'M' +
+    x +
+    ' ' +
+    row +
+    'l' +
+    (27 + ((i * 53) % 123)) +
+    ' ' +
+    ((i % 7) - 3) +
+    ' -' +
+    (13 + ((i * 13) % 61)) +
+    ' ' +
+    (2 + (i % 5)) +
+    'Z'
+  );
+});
+---
+
+<defs>
+  <linearGradient id="water" x2=".14" y2="1">
+    <stop stop-color="var(--water)" />
+    <stop offset="1" stop-color="var(--mid)" />
+  </linearGradient>
+</defs>
+<g transform={'translate(0 ' + y + ') scale(1 ' + (650 - y) / 210 + ')'}>
+  <path fill="url(#water)" d="M0 0H1000V210H0Z" />
+  <path fill="var(--foam)" opacity=".57" d={strokes.join(' ')} />
+  <path
+    fill="var(--mid)"
+    opacity=".62"
+    d="M27 14L384 29 280 31ZM185 83L480 94 376 99ZM876 45L998 34V40ZM523 122L886 136 640 135ZM356 139L556 160 419 157ZM690 166L1000 135V138ZM276 184L786 189 651 199Z"
+  />
+  {reflection !== undefined && (
+    <g transform={'translate(' + reflection + ' 0)'}>
+      <path
+        fill="var(--sun)"
+        opacity=".62"
+        d="M-128 1H127L-55 8 128 12 39 18 105 21-98 29 73 38-57 43 46 48-28 53 76 62-87 61 24 56-73 49 17 45-129 36 30 32-143 26-22 17-105 14-81 8Z"
+      />
+      <path
+        fill="var(--light)"
+        d="M-148 2H168L-64 8ZM-88 16L115 21 28 25ZM-56 29L108 34-110 37ZM-67 46L54 48-13 53ZM-48 69L95 76-53 76ZM-107 85L53 82 28 86ZM-57 113L38 107 80 113Z"
+      />
+    </g>
+  )}
+</g>

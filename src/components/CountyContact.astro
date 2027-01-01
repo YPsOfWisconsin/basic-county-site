@@ -1,0 +1,25 @@
+---
+import { siteFor } from '../config/routes';
+interface Props {
+  button?: boolean;
+  volunteer?: boolean;
+}
+const { button, volunteer } = Astro.props;
+const site = siteFor(Astro.params.county);
+const subject = volunteer ? '?subject=' + encodeURIComponent('Volunteer with the county party') : '';
+---
+
+{!site.contactEmail && (
+  <a class:list={{ button }} data-contact-fallback href={`https://wisgop.org/counties/${site.slug}/`}>
+    {site.countyName} on WisGOP ↗
+  </a>
+)}
+<a
+  class:list={{ button }}
+  hidden={!site.contactEmail}
+  data-county-field={volunteer ? undefined : 'email'}
+  data-county-mailto
+  href={`mailto:${site.contactEmail}${subject}`}
+>
+  {volunteer ? 'Email the volunteer team' : site.contactEmail}
+</a>

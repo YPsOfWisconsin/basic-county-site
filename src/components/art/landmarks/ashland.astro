@@ -1,0 +1,47 @@
+---
+import Landscape from '../Landscape.astro';
+import Water from '../Water.astro';
+---
+
+<Landscape sun={[430, 264, 175]} birds={[344, 107, 0.9]}>
+  <path fill="var(--shade)" d="M0 401L264 358 438 377 633 335 858 368 1000 341V455H0Z" />
+  <path fill="var(--forest)" d="M0 411L245 387 435 393 724 376 963 391 1000 391V437H0Z" />
+  <Water y={420} reflection={423} />
+  <use href="#sail" transform="translate(283 418) scale(.76)" />
+  <path fill="var(--ink-blue)" d="M401 416L569 390 1000 421V494L784 463 611 451Z" />
+  <path fill="var(--shade)" d="M411 416L606 385 811 405 611 425ZM716 438L863 423 962 448 763 451Z" />
+  <path fill="var(--mid)" d="M490 390L669 371 815 398V428L676 437 490 412Z" />
+  <path fill="var(--light)" d="M492 391L675 411 676 431 492 410Z" />
+  <path fill="var(--shade)" d="M563 229H748L778 388 678 408 542 386Z" />
+  <path fill="var(--light)" d="M563 227H670L678 408 542 386Z" />
+  <path fill="url(#lines)" d="M678 241H748L778 388 679 407Z" />
+  <path fill="var(--ink-blue)" d="M568 238L604 155H710L744 237ZM537 222L764 218 755 240 561 247Z" />
+  <path fill="var(--light)" d="M588 175H655L667 223H564Z" />
+  <path fill="var(--rust)" d="M544 213L579 165H725L762 216 551 224ZM590 151L653 119 720 151 699 159H590Z" />
+  <path fill="var(--mid)" d="M680 164L725 165 762 216 655 218Z" />
+  <path
+    fill="var(--ink-blue)"
+    d="M552 211H584V313H573V222H552ZM637 170V109L651 82 663 111V172ZM594 106L653 71 713 106Z"
+  />
+  <path fill="var(--pane)" d="M592 110H702V157H592Z" />
+  <g fill="none" stroke="var(--ink-blue)" stroke-width="6">
+    <path d="M653 77V56M591 108H710V154H591ZM616 108V154M646 108V154M677 108V154M569 174V141H736V174M564 166H739M549 220V185H763V216" />
+  </g>
+  <path fill="var(--light)" opacity="var(--beam)" d="M647 125L0 75V213L647 139Z" />
+  <use href="#sash" x="609" y="265" />
+  <use href="#sash" x="708" y="263" />
+  <path fill="var(--mid)" d="M591 398V332H631V402Z" />
+  <g fill="var(--stone)">
+    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+      <path
+        transform={'translate(' + (723 + i * 39) + ' ' + (436 + i * 5) + ')'}
+        d="M-21 1L-3-19 22-10 28 6 4 14Z"
+      />
+    ))}
+  </g>
+  <path
+    fill="var(--light)"
+    d="M494 441L728 462 628 462 688 478 545 469 605 465ZM532 490L725 485 680 495ZM559 512L751 511 628 524Z"
+  />
+  <path fill="var(--forest)" d="M582 533L704 543 651 551 535 543Z" />
+</Landscape>

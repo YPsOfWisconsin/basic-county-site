@@ -1,20 +1,24 @@
+import { localCounty } from './server/local.mjs';
 import { defineConfig } from 'astro/config';
 
 import { loadEnv } from 'vite';
-import { calendarResponse } from './netlify/functions/events.mjs';
+import { countyEvents } from './netlify/functions/events.mjs';
 
 export default defineConfig({
   site: 'https://example.org',
   output: 'static',
-  // Production headers allow only same-origin external scripts and styles.
+  // Keep application scripts and styles external for the production CSP.
   vite: { build: { assetsInlineLimit: 0 } },
   integrations: [{
-    name: 'local-calendar',
+    name: 'local-county-functions',
     hooks: {
       'astro:server:setup': ({ server }) => {
-        const env = loadEnv(server.config.mode, process.cwd(), ['PUBLIC_GOOGLE_', 'GOOGLE_CALENDAR_']);
-        server.middlewares.use('/.netlify/functions/events', async (_req, res) => {
-          const response = await calendarResponse(env);
+        const env = loadEnv(server.config.mode, process.cwd(), [
+          'PUBLIC_GOOGLE_', 'GOOGLE_CALENDAR_', 'COUNTY_ADMINS', 'PUBLIC_MULTI_COUNTY',
+        ]);
+        server.middlewares.use('/.netlify/functions/county', localCounty(env));
+        server.middlewares.use('/.netlify/functions/events', async (req, res) => {
+          const response = await countyEvents('http://localhost' + req.url, env);
           res.writeHead(response.status, Object.fromEntries(response.headers));
           res.end(await response.text());
         });

@@ -1,0 +1,92 @@
+---
+import MilwaukeeSkyline from './MilwaukeeSkyline.astro';
+
+// Model one side of the lake-facing pavilion about its spine, then mirror it.
+// The fins shorten and turn down along the wing's curved outer edge.
+const fins = Array.from({ length: 28 }, (_, i) => {
+  const t = i / 27;
+  const x = Math.round(6 + 78 * t);
+  const y = Math.round(176 + 127 * t);
+  const tipX = Math.round(302 - 208 * t ** 0.82);
+  const tipY = Math.round(143 + 166 * t ** 1.28);
+  return `M${x} ${y} L${tipX} ${tipY} l-2 5 L${x} ${y + 4}Z`;
+});
+---
+
+<g transform="translate(1150 0) scale(-1 1)">
+  <MilwaukeeSkyline />
+</g>
+<defs>
+  <linearGradient id="atrium-glass" x2="0" y2="1">
+    <stop stop-color="var(--mid)" />
+    <stop offset=".65" stop-color="var(--water)" />
+    <stop offset="1" stop-color="var(--mid)" />
+  </linearGradient>
+  <linearGradient id="wing-shadow" x2=".4" y2="1">
+    <stop stop-color="var(--shade)" />
+    <stop offset="1" stop-color="var(--mid)" />
+  </linearGradient>
+  <g id="museum-wing">
+    <!-- Steel sunshade and the ribs of the glass hall below it. -->
+    <path fill="url(#wing-shadow)" d="M0 174L302 143Q169 189 86 326L0 284Z" />
+    <path fill="var(--light)" d={fins.join(' ')} />
+    <path fill="var(--light)" stroke="var(--shade)" stroke-width="1.5" d="M0 169L308 139 298 148 0 182Z" />
+    <path fill="url(#atrium-glass)" d="M0 179L105 344H0Z" />
+    <path fill="var(--shade)" opacity=".6" d="M10 211L52 340H19ZM37 253L82 340H68Z" />
+    <path
+      stroke="var(--light)"
+      fill="none"
+      stroke-width="4"
+      d="M0 187L18 344M4 191L40 344M9 194L63 344M11 193L84 344"
+    />
+    <path fill="var(--light)" d="M0 172Q68 274 111 330L142 344H102Z" />
+    <!-- Low galleries recede on either side of the central window. -->
+    <path fill="var(--light)" d="M101 368L305 377 377 367 312 407 268 435H97Z" />
+    <path fill="var(--shade)" d="M127 382L298 386 360 374 306 398H119Z" />
+    <path fill="var(--mid)" d="M119 398H293L261 429H125Z" />
+    <path
+      fill="none"
+      stroke="var(--shade)"
+      stroke-width="2.5"
+      d="M165 397L151 430M205 397L188 430M245 397L225 430M122 413H278"
+    />
+    <!-- Flared white brow and the lake-facing glass facade. -->
+    <path fill="var(--light)" d="M0 332Q68 332 205 351L141 376 112 443H0Z" />
+    <path fill="var(--shade)" d="M0 341Q79 337 195 353L132 370 108 394Q65 351 0 353Z" />
+    <path fill="url(#atrium-glass)" d="M0 359Q68 353 125 405L84 442H0Z" />
+    <path fill="var(--shade)" opacity=".54" d="M34 361L63 370 45 437H24ZM83 379L90 383 59 440H53Z" />
+    <path
+      fill="none"
+      stroke="var(--light)"
+      stroke-width="2.8"
+      d="M0 359V441M26 361L19 443M54 367L39 441M80 377L57 441M103 390L75 441M0 384H88M0 405H122M0 425H104"
+    />
+    <path fill="var(--light)" d="M0 349Q85 348 133 406L91 443H81L119 405Q62 357 0 362Z" />
+    <path fill="var(--mid)" d="M135 405Q168 390 199 396L145 424 99 439Z" />
+  </g>
+</defs>
+<!-- Both wings and both halves of the facade share the same perspective. -->
+<g transform="translate(588 0)">
+  <path fill="var(--light)" d="M-7 190L0 82 7 190Z" />
+  <use href="#museum-wing" transform="scale(-1 1)" />
+  <use href="#museum-wing" />
+  <path fill="var(--light)" d="M-5 335L0 171 5 335Z" />
+</g>
+<!-- The seawall and broken reflections below the glass -->
+<path fill="var(--forest)" d="M106 429L404 426 492 440H683L774 426 1000 430V456H106Z" />
+<path fill="var(--light)" d="M100 446L588 440 1000 446V452H100Z" />
+<path fill="#0b213b" d="M99 449H1000V460L592 474 99 457Z" />
+<path
+  fill="var(--mid)"
+  opacity=".82"
+  d="M310 465L938 461 774 477 907 484 657 496 801 501 579 549 423 513 538 506 371 493 439 484Z"
+/>
+<path
+  fill="var(--light)"
+  opacity=".86"
+  d="M252 468L518 476 364 479 455 481 325 482ZM712 477L986 464 794 479 839 482 655 485ZM436 485L629 491 510 495 684 502 559 504 702 515 510 509 598 505 442 497 539 493ZM460 520L717 528 572 529 662 539 503 529ZM499 557L730 568 588 567Z"
+/>
+<path
+  fill="var(--shade)"
+  d="M329 509L422 514 365 517ZM697 551L916 531 739 552ZM396 544L620 555 444 554ZM454 586L761 598 618 600Z"
+/>

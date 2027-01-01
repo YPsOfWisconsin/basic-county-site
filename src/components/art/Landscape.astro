@@ -1,0 +1,105 @@
+---
+interface Props {
+  sun: [number, number, number];
+  palette?: 'shore' | 'prairie' | 'autumn' | 'north' | 'marsh';
+  birds?: [number, number, number];
+}
+const {
+  sun: [x, y, r],
+  palette = 'shore',
+  birds,
+} = Astro.props;
+---
+
+<svg
+  viewBox="0 0 1000 650"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  class:list={['scene-art', 'panorama', palette]}
+  preserveAspectRatio="xMaxYMax meet"
+>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="var(--sky)" />
+      <stop offset=".78" stop-color="var(--haze)" />
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0" />
+      <stop offset=".32" stop-color="white" />
+    </linearGradient>
+    <mask id="blend">
+      <rect width="1000" height="650" fill="url(#fade)" />
+    </mask>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <circle cx="2" cy="2" r=".8" fill="#0b213b" />
+    </pattern>
+    <pattern id="lines" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(27)">
+      <path d="M1 0V7" stroke="var(--ink-blue)" stroke-width="1.6" />
+    </pattern>
+    <pattern id="boards" width="12" height="11" patternUnits="userSpaceOnUse">
+      <path d="M0 1H12" stroke="var(--mid)" stroke-opacity=".48" stroke-width="2" />
+    </pattern>
+    <path id="star" d="M0-8L1-1 6 0 1 1 0 8-1 1-6 0-1-1Z" />
+    <path id="gull" d="M-37-11Q-14-10-1 0Q11-13 33-16Q9-5-1 6Q-14-10-37-11Z" />
+    <g id="spruce">
+      <path d="M-4 0V-22L-37-15-19-39-33-34-16-59-26-54-11-77-21-72-9-94-15-89 0-133 10-104 6-106 20-80 11-84 24-63 14-65 31-40 17-45 38-17 4-24V0Z" />
+      <path
+        fill="var(--foam)"
+        opacity=".19"
+        d="M0-117L-6-91-2-96-13-75-4-82-17-59-8-62-23-39-10-46-28-23-8-31Z"
+      />
+    </g>
+    <g id="oak">
+      <path d="M-6 0L-4-64-28-97-5-77 0-118 6-76 27-98 5-61 7 0Z" fill="var(--ink-blue)" />
+      <path d="M-39-61Q-67-65-49-91Q-60-111-39-115Q-32-142-12-134Q11-157 25-131Q52-131 45-105Q64-91 48-77Q45-52 21-66Q5-45-13-62Q-36-49-39-61Z" />
+      <path
+        d="M-46-94Q-55-107-34-111Q-32-137-10-129Q10-152 22-125L6-128-14-109-22-115Z"
+        fill="var(--light)"
+        opacity=".45"
+      />
+      <path d="M-34-87L-8-73-8-100 0-76 24-100 10-68 30-78 8-57-10-62Z" fill="var(--ink-blue)" opacity=".4" />
+    </g>
+    <g id="sash">
+      <path fill="var(--light)" d="M-3-4H30V47H-3Z" />
+      <path fill="var(--pane)" d="M0 0H27V42H0Z" />
+      <path stroke="var(--light)" stroke-width="2" d="M13 0V43M0 20H27" />
+      <path stroke="var(--mid)" stroke-width="4" d="M-5 46H32" />
+    </g>
+    <g id="sail">
+      <path fill="var(--light)" d="M-32-8L0-94V-10ZM5-63L25-8 5-10Z" />
+      <path fill="var(--shade)" d="M-30-9L-4-80-11-18Z" />
+      <path fill="var(--ink-blue)" d="M-42-6H36L25 3H-30Z" />
+      <path fill="var(--foam)" d="M-68 2L39 0 17 5H-16Z" />
+    </g>
+  </defs>
+  <g mask="url(#blend)">
+    <path fill="url(#sky)" d="M0 0H1000V650H0Z" />
+    <path fill="url(#dots)" opacity=".17" d="M0 0H1000V650H0Z" />
+    <g fill="var(--light)" opacity="var(--night)">
+      <use href="#star" x="345" y="75" />
+      <use href="#star" x="838" y="128" />
+      <use href="#star" x="574" y="106" />
+      <path d="M297 143h3v3h-3ZM384 89h3v3h-3ZM551 67h4v4h-4ZM724 118h3v3h-3ZM897 63h3v3h-3ZM957 152h3v3h-3ZM768 60h4v4h-4ZM415 136h3v3h-3ZM662 85h3v3h-3Z" />
+    </g>
+    <circle cx={x} cy={y} r={r} fill="var(--sun)" />
+    <g fill="var(--cloud)" opacity=".8">
+      <path d="M0 201L265 187 349 163 393 164 369 177 421 180 447 187 554 193ZM678 117L776 108 843 90 884 92 847 101 935 99 1000 83V107Z" />
+      <path
+        d="M93 292L381 275 492 246 546 243 508 267 451 275 590 281ZM620 232L835 215 948 186 986 191 953 202 1000 204V224ZM721 255L992 238 872 258Z"
+        opacity=".74"
+      />
+      <path d="M34 354L417 353 739 341 539 356ZM122 220L311 209 293 216Z" />
+    </g>
+    {birds && (
+      <g
+        fill="var(--flock)"
+        transform={'translate(' + birds[0] + ' ' + birds[1] + ') scale(' + birds[2] + ')'}
+      >
+        <use href="#gull" transform="rotate(-6)" />
+        <use href="#gull" transform="translate(-57 32) scale(.52) rotate(13)" />
+        <use href="#gull" transform="translate(53 17) scale(.4) rotate(5)" />
+      </g>
+    )}
+    <slot />
+  </g>
+</svg>

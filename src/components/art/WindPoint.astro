@@ -1,0 +1,122 @@
+---
+const trees = Array.from({ length: 39 }, (_, i) => {
+  const x = 467 + 15 * i + 5 * Math.sin(i * 23);
+  return { x, y: x < 598 ? 455 : 434, scale: 0.78 + 0.38 * Math.cos(i * 7.99) };
+});
+const stones = Array.from({ length: 18 }, (_, i) => ({
+  x: 410 + i * 35,
+  y: 465 + i * 3 + 7 * Math.sin(i * 4.3),
+  sx: 0.8 + 0.32 * Math.cos(i * 12.1),
+  sy: 0.6 + 0.33 * Math.sin(i * 9.1),
+}));
+---
+
+<defs>
+  <g id="pine">
+    <path d="M0 0l-2-38-25 5 9-11-5 2 12-15-10 3 13-17-9 2 10-14-5 1 8-17-4 2 8-25 6 23-2-1 8 16-5-2 10 16-7-3 10 20-8-3 13 17-7-3 11 11-27-5L2 0Z" />
+    <path d="M0-114l-4 23 3-1-8 15 6-4-11 17 9-5-11 16 10-5-14 18 19-6Z" fill="#afdfcd" opacity=".23" />
+  </g>
+  <path
+    id="shrub"
+    d="M-42 0L-39-17-37-14-36-25-31-23-27-35-19-32-18-40-13-40-11-45-7-42-2-48 6-48 9-43 17-44 19-39 26-37 26-33 29-35 33-28 38-27 40-19 46-17 44 0Z"
+  />
+  <g id="pane">
+    <rect x="-5" y="-10" width="10" height="21" fill="#0b213b" />
+    <path stroke="#fff6df" stroke-width="1.4" d="M0-9V9M-5-3H5M-5 5H5" />
+    <path d="M-7 11H7" stroke="#213953" stroke-width="2.8" />
+  </g>
+</defs>
+<g fill="var(--mid)">
+  {trees.map(({ x, y, scale }) => (
+    <>
+      <use href="#pine" transform={`translate(${x} ${y}) scale(${scale} ${x > 895 ? scale * 1.5 : scale})`} />
+      <use href="#shrub" transform={`translate(${x} ${y}) scale(${scale})`} />
+    </>
+  ))}
+</g>
+<g fill="#102c41">
+  <use href="#pine" transform="translate(965 441) scale(1.4 2.4)" />
+  <use href="#pine" transform="translate(1001 438) scale(1.5 2.05)" />
+  <use href="#pine" transform="translate(936 427) scale(.85 1.67)" />
+  <use href="#pine" transform="translate(560 454) scale(.7 .91)" />
+  <use href="#pine" transform="translate(532 454) scale(.65 .69)" />
+</g>
+<!-- Keeper's house -->
+<path fill="var(--light)" d="M693 436V375L750 341 887 348 931 384V440Z" />
+<path fill="var(--shade)" d="M875 385L898 347 932 382V439H875Z" />
+<path fill="#af2a30" d="M716 386L754 344H902L874 388Z" />
+<path
+  fill="#0b213b"
+  d="M713 383H876L902 344 938 387H924L903 354 877 392H716Z M855 338H866V366H855Z M754 350V318H765V350Z"
+/>
+<path d="M782 387V366L803 344 824 367V387Z" fill="var(--light)" />
+<path d="M776 369L800 339H809L833 370H824L803 347 783 371Z" fill="#10253a" />
+<g fill="#0d2940">
+  <use href="#pane" x="803" y="372" />
+  <use href="#pane" x="803" y="409" />
+  <use href="#pane" x="755" y="409" />
+  <use href="#pane" x="850" y="409" />
+  <use href="#pane" x="905" y="409" />
+  <use href="#pane" x="905" y="380" />
+</g>
+<!-- Tapered lighthouse and gallery -->
+<g transform="translate(671 0)">
+  <path fill="var(--light)" d="M-23 148L-54 435H53L23 148Z" />
+  <path fill="var(--shade)" d="M-2 148L-9 432H53L23 148Z" />
+  <path fill="url(#hatch)" d="M13 148L21 432H53L23 148Z" opacity=".72" />
+  <path fill="#0d2539" d="M24 148L58 435H48L18 148ZM-26 148L-56 435H-50L-23 148Z" />
+  <path d="M-33 130L-24 164 23 171 35 130Z" fill="var(--light)" />
+  <path d="M-3 137L-6 165 25 171 33 136Z" fill="var(--shade)" />
+  <path
+    fill="#0b213b"
+    d="M-37 127H37V138H-37Z M-34 138H35L25 170 29 149-30 142-24 163Z M-23 111H23V128H-23Z M-27 82H27V90H-27Z"
+  />
+  <path d="M-21 111V85H21V111Z" fill="#fbe8aa" stroke="#0b213b" stroke-width="4" />
+  <path
+    d="M-9 87V112M7 87V112M-33 123H33M-35 113H35M-35 127V110M35 127V110M-28 113V127M28 113V127M0 61V40"
+    stroke="#0b213b"
+    stroke-width="3"
+  />
+  <path d="M-29 83Q-24 71-4 61L0 52 4 61Q23 69 29 83Z" fill="#0b213b" />
+  <circle cy="48" r="4" fill="#0b213b" />
+  <path d="M-21 81L-6 66-13 81Z M-19 118H-10V126H-19Z" fill="#7099a8" />
+  <path d="M-268 68L-15 94V103L-302 123Z" fill="#fff4bf" opacity="var(--beam)" class="beam" />
+  <g fill="#0c263c">
+    <use href="#pane" x="-10" y="203" />
+    <use href="#pane" x="-12" y="263" />
+    <use href="#pane" x="-14" y="326" />
+    <path d="M-26 427V386Q-16 376-6 386V427Z" />
+  </g>
+  <path d="M-55 427L-58 443H55V428Z" fill="#962e2a" />
+</g>
+<path fill="var(--mid)" d="M1000 424L722 425 493 452 1000 490Z" />
+<g fill="#15354a">
+  {trees
+    .filter(({ x }) => x < 583 || x > 890)
+    .map(({ x, y, scale }) => (
+      <use href="#shrub" transform={`translate(${x} ${y - 5}) scale(${scale})`} />
+    ))}
+</g>
+<path d="M434 466L561 442 703 430 881 421 1000 402V515Z" fill="var(--forest)" />
+<path d="M495 452L719 428 842 423 756 437 708 436 544 458Z" fill="#f1c27b" />
+<path d="M418 467L574 452 636 455 718 442 882 448 1000 415V603Z" fill="#0b213b" />
+{stones.map(({ x, y, sx, sy }) => (
+  <g transform={`translate(${x} ${y}) scale(${sx} ${sy})`}>
+    <path d="M-14 13L0-11 36-23 55-18 74 10Z" fill="#0b213b" />
+    <path d="M-10 8L0-11 37-23 29-14 38-11 11-6Z" fill="var(--foam)" />
+    <path d="M18 6L35-13 57-17 46-10 67 4 25-2Z" fill="var(--mid)" />
+  </g>
+))}
+<path
+  d="M1000 484L957 478 931 500 890 494 828 504 799 493 741 504 723 514 699 504 675 513 619 495 555 499 624 504 636 518 694 521 647 527 720 544 687 545 804 564 728 571 1000 645Z"
+  fill="#0b213b"
+/>
+<path
+  d="M349 473L520 480 473 483 533 490 324 477 479 479Z M649 533L517 517 541 522 422 519 592 537 570 530 714 553Z M687 578L556 563 638 581 353 556 629 586 808 595Z M249 611L445 628 430 620 646 649H472Z M826 643L600 606 741 636Z"
+  fill="var(--foam)"
+/>
+<path d="M809 650L863 609 910 605 951 566 1000 552V650Z" fill="#0b213b" />
+<path
+  d="M823 649L839 604 844 637 886 553 873 611 914 573 910 590 958 510 934 580 988 535 965 584 1000 544V650Z"
+  fill="#0b213b"
+/>

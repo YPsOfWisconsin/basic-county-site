@@ -1,0 +1,32 @@
+---
+import { render } from 'astro:content';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { newsPaths } from '../../../utils/countyContent';
+import { siteFor } from '../../../config/routes';
+
+export const getStaticPaths = newsPaths;
+const site = siteFor(Astro.params.county);
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<SiteLayout title={post.data.title} description={post.data.description}>
+  <header class="page-header">
+    <div class="container">
+      <p class="card-meta">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {post.data.pubDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
+        </time>
+        {post.data.author && ` · ${post.data.author}`}
+      </p>
+      <h1>{post.data.title}</h1>
+    </div>
+  </header>
+  <article class="section">
+    <div class="container prose">
+      <Content />
+      <p><a href={site.base + '/news'}>← Back to news</a></p>
+    </div>
+  </article>
+</SiteLayout>

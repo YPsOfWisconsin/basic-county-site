@@ -1,34 +1,28 @@
 ---
-interface Props { calendar: string; limit?: number }
+import EventRow from './EventRow.astro';
+interface Props {
+  calendar: string;
+  limit?: number;
+}
 const { calendar, limit } = Astro.props;
 const url = new URL('https://calendar.google.com/calendar/embed');
 url.searchParams.set('src', calendar);
 url.searchParams.set('ctz', 'America/Chicago');
 ---
-<section data-calendar data-limit={limit} aria-label="Google Calendar events">
-  <p><a href={url.href} target="_blank" rel="noreferrer">Open public calendar ↗</a></p>
-  <p role="status">Loading upcoming events…</p>
-  <noscript>Use the public calendar link above to see events without JavaScript.</noscript>
+
+<section data-calendar={Astro.params.county || ''} data-limit={limit} aria-label="Google Calendar events">
+  <p role="status"></p>
+  <noscript>Use the public calendar link below to see events without JavaScript.</noscript>
   <div class="event-list"></div>
+  <p class="calendar-link">
+    <a href={url.href} target="_blank" rel="noreferrer">
+      Open public calendar ↗
+    </a>
+  </p>
   <template>
-    <article class="event-card">
-      <div class="event-date"><time></time></div>
-      <div>
-        <h2></h2>
-        <p class="card-meta"></p>
-        <p class="details"></p>
-        <div class="event-links">
-          <a target="_blank" rel="noreferrer">Add to Google Calendar</a>
-          <a download="event.ics">Download .ics</a>
-        </div>
-      </div>
-    </article>
+    <EventRow />
   </template>
 </section>
-<style>
-  .details { white-space: pre-line; overflow-wrap: anywhere; }
-  .event-card > div { min-width: 0; overflow-wrap: anywhere; }
-</style>
 <script>
   import { displayDate, calendarLinks, type PublicEvent } from '../utils/googleCalendar';
 
@@ -36,15 +30,26 @@ url.searchParams.set('ctz', 'America/Chicago');
     const element = template.content.cloneNode(true) as DocumentFragment;
     const time = element.querySelector('time')!;
     time.dateTime = event.start;
-    time.textContent = displayDate(event);
-    const heading = element.querySelector('h2')!;
+    const start = new Date(event.start);
+    const timeZone = event.allDay ? 'UTC' : 'America/Chicago';
+    time.querySelector('b')!.textContent = start.toLocaleDateString('en-US', { day: '2-digit', timeZone });
+    time.querySelector('.event-month')!.textContent = start.toLocaleDateString('en-US', {
+      month: 'short',
+      timeZone,
+    });
+    time.querySelector('.event-weekday')!.textContent = start.toLocaleDateString('en-US', {
+      weekday: 'short',
+      timeZone,
+    });
+    element.querySelector('.event-range')!.textContent = displayDate(event);
+    const heading = element.querySelector('.event-title')!;
     if (event.link) {
       const link = document.createElement('a');
       link.href = event.link;
       link.textContent = event.title;
       heading.append(link);
     } else heading.textContent = event.title;
-    element.querySelector('.card-meta')!.textContent = event.location;
+    element.querySelector('.event-location')!.textContent = event.location;
     element.querySelector('.details')!.textContent = event.description;
     const { google, ics } = calendarLinks(event);
     element.querySelector<HTMLAnchorElement>('.event-links a')!.href = google;
@@ -57,25 +62,34 @@ url.searchParams.set('ctz', 'America/Chicago');
     const list = root.querySelector('.event-list')!;
     const status = root.querySelector('[role=status]')!;
     const template = root.querySelector('template')!;
+    status.textContent = 'Loading upcoming events…';
     let previous = '';
     async function refresh() {
       try {
-        const response = await fetch('/.netlify/functions/events', { signal: AbortSignal.timeout(12000) });
+        const county = root.dataset.calendar;
+        const query = county ? '?county=' + encodeURIComponent(county) : '';
+        const response = await fetch('/.netlify/functions/events' + query, {
+          signal: AbortSignal.timeout(12000),
+        });
         if (!response.ok) throw new Error();
         const events: PublicEvent[] = await response.json();
         const visible = events.slice(0, Number(root.dataset.limit) || events.length);
         const snapshot = JSON.stringify(visible);
-        if (snapshot !== previous) list.replaceChildren(...visible.map(e => card(template, e)));
+        if (snapshot !== previous) list.replaceChildren(...visible.map((e) => card(template, e)));
         previous = snapshot;
         status.textContent = visible.length ? '' : 'No upcoming events in the next 12 months.';
       } catch {
         status.textContent = list.childElementCount
-          ? 'These events may be outdated. Check the public calendar above.'
-          : 'Events are temporarily unavailable. Check the public calendar above.';
+          ? 'These events may be outdated. Check the public calendar below.'
+          : 'Events are temporarily unavailable. Check the public calendar below.';
       }
     }
     refresh();
-    setInterval(() => { if (!document.hidden) refresh(); }, 300000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    setInterval(() => {
+      if (!document.hidden) refresh();
+    }, 300000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refresh();
+    });
   }
 </script>

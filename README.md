@@ -29,7 +29,8 @@ public/
   _headers                  Security headers for Cloudflare Pages / Netlify
 src/
   components/               Shared header, footer, and event card
-  config/site.ts            Site name, contact, donation, and social links
+  config/site.ts            Single-site identity and shared defaults
+  config/counties.json      Participating counties for a shared deployment
   content/
     events/                 One Markdown file per event
     news/                   One Markdown file per news post
@@ -47,7 +48,45 @@ astro.config.mjs
 3. Replace the sample copy in the pages and Markdown entries. The global navigation and footer are in `src/components/` and appear through the single shared layout.
 4. Set `site` in `astro.config.mjs` to the canonical production URL. This is used for absolute Open Graph URLs and calendar event identifiers.
 
-All pages are static HTML by default. There is no browser JavaScript in the starter.
+Public pages have static HTML defaults. The optional Calendar and editor integrations use browser JavaScript to load updates.
+
+## One deployment for several counties
+
+Netlify Deploy Previews enable the map and a browser-only editor via [netlify.toml](netlify.toml). Choose **Try editor** on the map or a county page, then **Save preview** and **View website**. **Reset demo** clears the selected county's edits in this browser. Use sample data only, especially on shared devices.
+
+Keep `PUBLIC_DEPLOY_PREVIEW` scoped to Deploy Previews and keep credentials out of that context. These builds skip Google sign-in, use sample events where no county Markdown events exist, and never publish edits. Both Netlify Functions reject Deploy Preview requests. Production and branch deploys keep their existing settings.
+
+Local development and production default to single-county mode. To try the directory locally, set `PUBLIC_MULTI_COUNTY=true` in `.env.development.local` and restart Astro. For a live multi-county deployment, set it for **both builds and functions** in Netlify. Before launch, remove any sample rows in [counties.json](src/config/counties.json) that are not participating. Set a verified public contact address and remove `preview` for each live county.
+
+Each live row needs only a stable URL slug, a display name without “County” and a public contact address.
+
+```json
+{ "slug": "racine", "name": "Racine", "contactEmail": "racine@example.org" }
+```
+
+- `/` lists sites. `/racine/` and `/racine/events/` are generated from the same templates as every other county. `/admin/` lists editors and `/racine/admin/` opens Racine’s sign-in page.
+- Add optional `membershipUrl`, `donationUrl`, `description`, `logoPath` or `socialLinks` to a row. Use HTTPS for external destinations. Missing payment links are hidden. Keep photos and documents under `public/images/<slug>/` or `public/documents/<slug>/`.
+- Set `calendarId` on the row or override it with `PUBLIC_GOOGLE_CALENDAR_ID_RACINE` for builds and functions. Uppercase the slug and replace hyphens with underscores. One server-only Calendar API key serves all public calendars. Multi-county mode ignores the single-site calendar.
+- Place Markdown in `src/content/news/racine/` and `src/content/events/racine/`. Counties can reuse filenames. Google Calendar replaces Markdown events only for the county with that calendar. Top-level samples stay in single-site mode. Include the county prefix in local links you write in Markdown.
+- Use one Google web client per deployment and set the private `COUNTY_ADMINS` JSON by slug, e.g. `{"racine":["your-address@example.invalid"],"dane":[]}`. A county with an empty or missing grant list has no publishers. Use an approved Gmail address for the actual grant. Calendar sharing is separate.
+
+Adding a county or changing configuration requires one rebuild. Routine editor and Google Calendar updates do not. Keep slugs stable because they also identify stored content and permissions. The slug `admin` is reserved.
+
+### Wisconsin map
+
+The map and searchable list use the same destinations in [directory.mjs](src/config/directory.mjs). A local `counties.json` entry takes precedence. Other counties open the HTTPS homepages in [county-websites.json](src/config/county-websites.json) or their [WisGOP county profile](https://wisgop.org/county-parties/) when the independent destination is uncertain. Only local counties appear in the editor picker.
+
+A county marked `"preview": true` shows a sample notice and asks search engines not to index it. Preview pages are public. Without a public email, contact links open the county’s WisGOP profile. Adding a preview gives nobody editing access. Use lowercase Wisconsin county names with punctuation and spaces replaced by a single hyphen, such as `st-croix`.
+
+[Map outlines](src/data/wisconsin.json) come from the [2024 U.S. Census Bureau 1:5,000,000 county cartographic boundaries](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_5m.zip), filtered to STATEFP 55, projected to Wisconsin Transverse Mercator (EPSG:3071) and rounded to an 800-unit SVG width. The SVG and ordinary links work without a map service, token or browser JavaScript.
+
+### County artwork and daylight
+
+Each illustrated homepage switches at approximate local sunrise and sunset. The daylight script uses the county center derived from the Census boundaries above, or the optional landmark coordinates in [landmarks.json](src/data/landmarks.json). It works across visitor time zones without requesting location access. With JavaScript disabled the day illustration stays visible.
+
+To add a scene, create a file named for the county slug in [landmarks](src/components/art/landmarks) and add its label and area to the JSON file. [Bayfield](src/components/art/landmarks/bayfield.astro) shows how to combine the shared sky, woods and water with custom artwork. Astro includes just the chosen drawing in each homepage. Counties without a drawing use the shared countryside illustration.
+
+The county name and artwork are separate from the editable introduction and photo. The homepage shows the next available events above that introduction. Preview counties with an existing website also link to it from the top bar. The fonts and their licenses live under [public/fonts](public/fonts/).
 
 ## Add news
 
@@ -129,7 +168,7 @@ Build output is static and can be served by Cloudflare Pages, Netlify, GitHub Pa
 
 ### Netlify
 
-Connect the repository to Netlify and use the included `netlify.toml` build command and publish directory. No server runtime is required.
+Connect the repository to Netlify and use the included `netlify.toml` build command and publish directory. Netlify runs the optional Calendar and county editor functions.
 
 ### GitHub Pages
 
@@ -141,7 +180,36 @@ See [MIGRATION.md](./MIGRATION.md) for a practical inventory and content-convers
 
 ## Security and privacy
 
-This site has no database, analytics, tracking scripts, cookies, or built-in submission endpoint. The privacy page describes this default; update it whenever you add third-party services. The `public/_headers` file supplies baseline browser security headers on Cloudflare Pages and Netlify. Review and adapt the Content Security Policy before adding external scripts, fonts, embeds, or forms. Use HTTPS in production.
+Public pages require no account. The optional editor uses Google Sign-In and stores published content in Netlify Blobs. Update the privacy page when adding services. The `public/_headers` file supplies baseline browser security headers on Cloudflare Pages and Netlify. Review and adapt the Content Security Policy before adding external scripts, fonts, embeds, or forms. Use HTTPS in production.
+
+## County website editor
+
+Open `/admin/` with `npm run dev`. Without a Google client ID, **Open local preview** saves to this browser only. Production builds never offer a preview bypass.
+
+### Set up one test administrator
+
+1. In [Google Cloud](https://console.cloud.google.com/auth/clients) select the Calendar project and create a **Web application** OAuth client. Use the basic identity scopes only. For an external app in testing, add the test Gmail account under Audience.
+2. Add `http://localhost:4321`, `http://127.0.0.1:4321` and the exact deployed HTTPS origin under Authorized JavaScript origins. Use `http://localhost:4321/admin/` for local sign-in. The Google button uses a popup. There is no client secret or redirect endpoint in this app.
+3. Add these settings to the ignored local `.env` and restart Astro. Leave the existing Calendar settings unchanged.
+
+```dotenv
+PUBLIC_COUNTY_SLUG=cedar-valley
+PUBLIC_GOOGLE_CLIENT_ID=REPLACE.apps.googleusercontent.com
+COUNTY_ADMINS='{"cedar-valley":["your-address@example.invalid"]}'
+```
+
+4. Replace the sample address with the exact Gmail address returned by Google. Calendar permissions are separate. Share the county calendar with that account for event editing.
+5. In Netlify configure the public settings for builds and the client ID for Functions too. Set COUNTY_ADMINS for Functions only, as raw JSON without the outer single quotes. Keep this list out of Git and untrusted preview deployments. Redeploy after changes. Remove an address to revoke publishing access.
+
+The backend checks the token audience, signature, expiration, verified Gmail address and county assignment on every save. The browser keeps the ID token in memory. Reloading signs out of the editor and leaves Google signed in. If the token expires during an edit, sign in again and retry the save.
+
+### Storage and limits
+
+Local authenticated changes are shared in server memory until restart. Netlify stores one public JSON document per county in Blobs with conditional writes. The county slug selects the document. Set matching static defaults in the site configuration and `src/admin/defaults.ts` for visitors without JavaScript or during an outage.
+
+All published fields are public. Never use these pages for membership lists, payments or personal records. One homepage photo is resized and saved as JPEG with a 600,000-character encoded limit. There is no revision history. If another editor publishes first, copy your changes and reload.
+
+Run `npm test` for Calendar and county API tests. Google identity and storage are simulated in the county tests.
 
 ## License
 

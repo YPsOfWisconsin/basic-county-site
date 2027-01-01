@@ -1,0 +1,29 @@
+---
+import { defaultFields } from '../../admin/defaults';
+import { countyPaths, siteFor } from '../../config/routes';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+export const getStaticPaths = countyPaths;
+const site = siteFor(Astro.params.county);
+const fields = defaultFields(site);
+---
+
+<SiteLayout title="About" description={`Learn about the ${site.partyName}, our mission, and local leadership.`}>
+  <header class="page-header">
+    <div class="container">
+      <h1>About our county party</h1>
+      <p>Local civic life is strongest when neighbors stay informed and take part.</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="container prose">
+      <h2>Our mission</h2>
+      <div data-county-field="mission">{fields.mission}</div>
+      <h2>Leadership and meetings</h2>
+      <div data-county-field="leadership">{fields.leadership}</div>
+      <p>For current leadership details and the next meeting date, <a href={site.base + '/contact'}>contact the county party</a> or check the <a href={site.base + '/events'}>events page</a>.</p>
+      <h2>Our community</h2>
+      <div data-county-field="community">{fields.community}</div>
+    </div>
+  </section>
+</SiteLayout>
