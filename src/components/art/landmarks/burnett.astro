@@ -1,0 +1,49 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+import Water from '../Water.astro';
+---
+
+<Landscape sun={[439, 230, 149]} birds={[757, 102, 0.9]} palette="autumn">
+  <Woodland y={389} rise={69} fall />
+  <Water y={421} reflection={371} />
+  <path fill="var(--pine)" d="M0 406L501 369 1000 357V520L683 466 268 448Z" />
+  <path fill="var(--field)" d="M50 397L641 359 1000 366V471L790 442 811 457 398 430Z" />
+  <path
+    fill="var(--cloud)"
+    d="M686 224Q653 214 688 174T640 132Q544 112 603 69Q580 109 653 110T712 178T695 229Z"
+  />
+  <path fill="var(--ink-blue)" d="M390 346L559 216H824L961 341V399H390Z" />
+  <path fill="var(--stone)" d="M428 330L538 222 658 328V410L428 392ZM726 314H921V410H726Z" />
+  <path fill="url(#boards)" d="M428 330L538 222 658 328V410L428 392ZM726 314H921V410H726Z" />
+  <path fill="var(--mid)" d="M533 215H831L950 319H649Z" />
+  <path fill="var(--light)" d="M375 337L537 205 827 209 868 245 827 223H548L661 324 622 302 537 223Z" />
+  <path fill="var(--rust)" d="M669 243V185H716V247Z" />
+  <path fill="var(--ink-blue)" d="M695 185H720V253H695ZM660 185H725V197H660Z" />
+  <use href="#sash" x="755" y="330" />
+  <use href="#sash" x="863" y="330" />
+  <use href="#sash" x="519" y="282" />
+  <path fill="var(--ink-blue)" d="M507 400V338H566V400Z" />
+  {Array.from({ length: 41 }, (_, i) =>
+    i < 14 || i > 19 ? (
+      <g transform={'translate(' + (248 + 19 * i) + ' ' + (322 + 1.17 * i + 5 * Math.sin(i)) + ')'}>
+        <path fill="var(--stone)" d="M0 89V0L10-17 20 0V90Z" />
+        <path fill="var(--ink-blue)" d="M10-17L20 0V90H12Z" />
+        <path fill="var(--amber)" d="M0 0L10-17 6 0Z" />
+      </g>
+    ) : null,
+  )}
+  <path
+    fill="var(--ink-blue)"
+    d="M230 344L510 359V369L230 355ZM622 370L1000 397V410L622 382ZM495 434V298H514V434ZM618 439V298H639V439ZM478 307H658V323H478Z"
+  />
+  <use href="#spruce" transform="translate(924 491) scale(3.2)" fill="var(--pine)" />
+  <use href="#spruce" transform="translate(355 432) scale(1.6)" fill="var(--pine)" />
+  <path fill="var(--pine)" opacity=".7" d="M458 472L938 505 810 513 994 524 768 526 675 508 800 505Z" />
+  <path fill="var(--rust)" d="M347 515Q563 562 773 503Q718 579 442 555Z" />
+  <path
+    fill="var(--ink-blue)"
+    d="M347 515Q540 547 774 503Q621 568 347 515ZM417 551L702 544 642 562 482 566Z"
+  />
+  <path fill="var(--light)" d="M252 558L658 564 567 571ZM472 581L774 566 654 579Z" />
+</Landscape>

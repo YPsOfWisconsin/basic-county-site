@@ -76,6 +76,14 @@ A county marked `"preview": true` shows a sample notice and asks search engines 
 
 [Map outlines](src/data/wisconsin.json) come from the [2024 U.S. Census Bureau 1:5,000,000 county cartographic boundaries](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_5m.zip), filtered to STATEFP 55, projected to Wisconsin Transverse Mercator (EPSG:3071) and rounded to an 800-unit SVG width. The SVG and ordinary links work without a map service, token or browser JavaScript.
 
+### County artwork and daylight
+
+Each illustrated homepage switches at approximate local sunrise and sunset. The daylight script uses the county center derived from the Census boundaries above, or the optional landmark coordinates in [landmarks.json](src/data/landmarks.json). It works across visitor time zones without requesting location access. With JavaScript disabled the day illustration stays visible.
+
+To add a scene, create a file named for the county slug in [landmarks](src/components/art/landmarks) and add its label and area to the JSON file. [Bayfield](src/components/art/landmarks/bayfield.astro) shows how to combine the shared sky, woods and water with custom artwork. Astro includes just the chosen drawing in each homepage. Counties without a drawing use the shared countryside illustration.
+
+The county name and artwork are separate from the editable introduction and photo. The homepage shows the next available events above that introduction. Preview counties with an existing website also link to it from the top bar. The fonts and their licenses live under [public/fonts](public/fonts/).
+
 ## Add news
 
 Create a Markdown file in `src/content/news/`, for example `src/content/news/community-cleanup.md`:

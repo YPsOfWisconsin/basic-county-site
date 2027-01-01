@@ -1,7 +1,9 @@
 ---
+import StateMark from './StateMark.astro';
 import CountyMap from './CountyMap.astro';
 import { directory } from '../config/directory.mjs';
 import { sites } from '../config/routes';
+import '../styles/theme.css';
 import stylesheet from '../styles/global.css?url';
 interface Props {
   admin?: boolean;
@@ -22,16 +24,10 @@ const samples = sites.every((site) => site.preview);
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     {(samples || admin) && <meta name="robots" content="noindex" />}
   </head>
-  <body>
+  <body class="directory-page">
     <header class="container">
       <div class="wordmark">
-        <svg width="42" height="44" viewBox="0 0 44 48" aria-hidden="true">
-          <path
-            fill="currentColor"
-            d="M6 7 14 4 20 1 19 6 24 8 26 10 37 13 38 20 35 25 39 22 43 16 44 19 40 28 39 34 40 38 39 46H16L15 42 11 38 11 33 8 29 8 24 2 20 1 14 5 11Z"
-          />
-          <path fill="#fff" d="m23 16 2.3 6.7h7L26.6 27l2.2 6.8-5.8-4.2-5.8 4.2 2.2-6.8-5.7-4.3h7z" />
-        </svg>
+        <StateMark />
         Wisconsin
       </div>
       <div class="tools">
@@ -165,8 +161,9 @@ const samples = sites.every((site) => site.preview);
   </body>
 </html>
 <style>
-  body {
-    background: #fafbf9;
+  .container { max-width: 70rem; width: min(70rem, calc(100% - 2.5rem)); }
+  .directory-page {
+    background: var(--color-paper);
     color: var(--color-navy);
   }
   header,
@@ -222,7 +219,7 @@ const samples = sites.every((site) => site.preview);
       cover;
   }
   .eyeline {
-    color: #a42635;
+    color: var(--color-red);
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.14em;
@@ -255,7 +252,7 @@ const samples = sites.every((site) => site.preview);
     gap: 12px;
     padding: 0 18px;
     background: #fff;
-    border: 1px solid #b5c4ce;
+    border: 1px solid var(--color-muted);
     border-radius: 9px;
     box-shadow: 0 4px 12px #142b4a0d;
   }
@@ -345,7 +342,7 @@ const samples = sites.every((site) => site.preview);
   li.highlight a,
   li a:hover,
   li a:focus-visible {
-    color: #a42635;
+    color: var(--color-red);
     background: #fae9e9;
   }
   button {

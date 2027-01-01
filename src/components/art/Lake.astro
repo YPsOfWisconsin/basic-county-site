@@ -1,0 +1,95 @@
+---
+import WindPoint from './WindPoint.astro';
+import ArtMuseum from './ArtMuseum.astro';
+interface Props {
+  museum: boolean;
+}
+const { museum } = Astro.props;
+// Draw the same wave pattern in both counties at build time.
+let seed = 104;
+function sample(a: number, b: number) {
+  seed = (seed * 16807) % 2147483647;
+  return Math.round(a + ((b - a) * seed) / 2147483647);
+}
+const ripples = Array.from({ length: 108 }, () => {
+  const y = sample(457, 650),
+    x = sample(48, 918),
+    width = sample(12, 160);
+  return {
+    opacity: sample(3, 10) / 10,
+    d: `M${x} ${y}l${width} ${sample(-2, 4)} -${sample(13, width)} ${sample(1, 5)}Z`,
+  };
+});
+---
+
+<svg
+  viewBox="0 0 1000 650"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  class:list={['scene-art', { panorama: museum }]}
+  preserveAspectRatio="xMaxYMax meet"
+>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="var(--sky)" />
+      <stop offset=".77" stop-color="var(--haze)" />
+    </linearGradient>
+    <linearGradient id="water" x2=".2" y2="1">
+      <stop stop-color="var(--water)" />
+      <stop offset="1" stop-color="var(--mid)" />
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0" />
+      <stop offset={museum ? '.26' : '.35'} stop-color="white" />
+    </linearGradient>
+    <mask id="blend">
+      <rect width="1000" height="650" fill="url(#fade)" />
+    </mask>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M0 0V4" stroke="#0b213b" stroke-width="1.15" />
+    </pattern>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <circle cx="2" cy="2" r=".78" fill="#0b213b" />
+    </pattern>
+    <path id="gull" d="M-37-11q23 1 36 11 12-13 34-16Q9-5 0 6q-14-10-37-17" />
+  </defs>
+  <g mask="url(#blend)">
+    <path fill="url(#sky)" d="M0 0H1000V650H0z" />
+    <path fill="url(#dots)" opacity=".18" d="M0 0H1000V650H0z" />
+    <circle cx={museum ? 417 : 565} cy={museum ? 211 : 280} r="176" fill="var(--sun)" />
+    <path
+      d="M0 410H1000M0 418H1000M0 428H1000M0 440H1000"
+      stroke="var(--haze)"
+      stroke-width="3"
+      opacity=".48"
+    />
+    <path
+      d="M40 159L301 147 368 135 416 130 377 149 489 153 463 156 216 163Z M812 114L882 101 862 95 929 94 1000 71V107Z M94 253L289 242 354 221 427 225 455 219 489 223 411 234 428 238 554 243Z M0 317L268 313 327 299 313 307 426 308 508 312 381 316Z M682 254L800 247 835 237 868 232 918 228 960 201 1000 189V235Z M282 173L485 161 452 167Z M772 277L1000 260V266Z"
+      fill="var(--cloud)"
+      opacity=".8"
+    />
+    <path
+      d="M15 444Q206 414 327 433L418 423 444 425 495 416 598 421V479H10Z"
+      fill="var(--mid)"
+      opacity=".34"
+    />
+    <path d="M0 454L237 436 317 439 410 436 520 443V470H0Z" fill="var(--mid)" opacity=".6" />
+    <path d="M0 453H1000V650H0Z" fill="url(#water)" />
+    <path d="M60 451H538L385 456L437 459 237 461 304 464 0 469Z" fill="var(--cloud)" opacity=".9" />
+    <g id="ripples" fill="var(--foam)" opacity=".88">
+      {ripples.map(({ d, opacity }) => (
+        <path d={d} opacity={opacity} />
+      ))}
+    </g>
+    <g fill="var(--flock)" transform={museum ? 'translate(-96 -89)' : undefined}>
+      <use href="#gull" transform="translate(340 184) rotate(-8) scale(.86)" />
+      <use href="#gull" transform="translate(402 198) rotate(12) scale(.47)" />
+      <use href="#gull" transform="translate(371 212) rotate(-6) scale(.35)" />
+    </g>
+    <g fill="var(--flock)" transform={museum ? 'translate(-5 -73)' : undefined}>
+      <use href="#gull" transform="translate(813 144) rotate(16) scale(.5)" />
+      <use href="#gull" transform="translate(863 116) rotate(-8) scale(.88)" />
+    </g>
+    {museum ? <ArtMuseum /> : <WindPoint />}
+  </g>
+</svg>

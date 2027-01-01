@@ -1,0 +1,178 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+const spikes = [
+  [480, 185, 0.88],
+  [525, 184, 1.08],
+  [626, 230, 0.93],
+  [674, 268, 0.91],
+  [719, 298, 0.82],
+  [764, 319, 0.72],
+  [807, 337, 0.61],
+  [850, 344, 0.56],
+];
+---
+
+<Landscape sun={[543, 231, 181]} palette="north">
+  <defs>
+    <linearGradient id="hide" x1=".45" y1="0" x2=".55" y2="1">
+      <stop stop-color="#3e8971" />
+      <stop offset=".48" stop-color="#1b5a52" />
+      <stop offset="1" stop-color="#0c2836" />
+    </linearGradient>
+    <linearGradient id="ivory" x1="0" y1=".25" x2=".94" y2=".62">
+      <stop stop-color="var(--light)" />
+      <stop offset=".54" stop-color="var(--light)" />
+      <stop offset="1" stop-color="var(--shade)" />
+    </linearGradient>
+    <linearGradient id="ember" x2="0" y2="1">
+      <stop stop-color="#c32322" />
+      <stop offset=".55" stop-color="#fc4f22" />
+      <stop offset="1" stop-color="#ffbc42" />
+    </linearGradient>
+    <path
+      id="spike"
+      fill="url(#ivory)"
+      stroke="#102e36"
+      stroke-width="3"
+      d="M-20 4Q-18-40 21-67Q8-38 19 7Z"
+    />
+    <path
+      id="claw"
+      fill="url(#ivory)"
+      stroke="#0a2532"
+      stroke-width="3"
+      d="M8-6C-9-12-30 1-30 36Q-12 10 10 12Q16 1 8-6Z"
+    />
+    <g id="paw">
+      <path fill="#0b2c34" d="M-32 0Q-48-28-15-29Q-10-44 16-34Q35-38 51-20Q82-26 82 7L42 16-39 10Z" />
+      <path fill="#317161" d="M-31-9Q-34-28-16-24L-4-17Q5-40 25-25L39-14Q65-22 76-6L34-7 6-11Z" />
+      <use href="#claw" x="-21" y="1" />
+      <use href="#claw" x="18" y="2" />
+      <use href="#claw" x="58" y="6" />
+    </g>
+  </defs>
+  <Woodland y={440} />
+  <path fill="var(--pine)" d="M0 442L253 390 526 413 873 371 1000 403V650H0Z" />
+  <use href="#spruce" transform="translate(235 404) scale(1.96)" fill="var(--pine)" />
+  <use href="#spruce" transform="translate(908 386) scale(2.35)" fill="var(--pine)" />
+  <use href="#spruce" transform="translate(985 407) scale(2.93)" fill="var(--pine)" />
+  <!-- Fieldstone plinth and the shadow below the paws. -->
+  <path fill="var(--mid)" d="M300 487L539 437 931 500V622L513 650 300 579Z" />
+  <path fill="var(--shade)" d="M300 487L588 438 931 500 511 541Z" />
+  <path fill="var(--ink-blue)" d="M330 480Q586 447 810 490L599 518Z" />
+  <path
+    fill="var(--stone)"
+    d="M304 494L369 509 365 555 311 544ZM376 512L448 531 428 580 372 558ZM456 535L506 545 513 598 439 582ZM519 549L605 541 599 589 533 613ZM616 542L677 533 693 568 638 584ZM701 531L796 524 767 575 703 563ZM803 521L878 514 890 567 790 570Z"
+  />
+  <path fill="var(--pine)" d="M0 536L241 522 431 611 578 650H0ZM680 650L860 574 1000 505V650Z" />
+  <!-- The curled tail and the receding row of ivory spines. -->
+  {spikes.map(([x, y, size]) => (
+    <use href="#spike" transform={`translate(${x} ${y}) scale(${size})`} />
+  ))}
+  <path
+    fill="url(#hide)"
+    stroke="#0b2835"
+    stroke-width="8"
+    d="M398 262Q476 135 602 210C693 265 742 335 869 343Q914 350 935 309C961 389 903 442 800 425L726 414Q674 405 641 425L520 398Z"
+  />
+  <path
+    fill="#62a17b"
+    d="M441 225Q513 151 605 209L677 265 602 231 639 264 570 231 545 242 520 215ZM688 282Q819 362 903 344Q876 373 794 352L826 370 754 345Z"
+  />
+  <path
+    fill="#0b2835"
+    d="M571 290L611 346 597 305 660 368 739 377 719 393Q800 409 882 389L844 424 656 418 602 432 553 386Z"
+  />
+  <path fill="url(#ivory)" d="M918 327Q944 277 910 246Q925 284 894 330Z" />
+  <!-- Crouched hind leg and the raised forepaw. -->
+  <path
+    fill="#143f42"
+    stroke="#092734"
+    stroke-width="7"
+    d="M575 343Q508 373 426 405L372 457 417 474 513 424 594 395Z"
+  />
+  <path fill="#276358" d="M403 438L432 413 488 410 417 445 407 464 387 464Z" />
+  <path
+    fill="url(#hide)"
+    stroke="#0b2835"
+    stroke-width="7"
+    d="M650 336Q703 283 752 366L770 430 755 486 689 497 708 432Q616 405 650 336Z"
+  />
+  <path fill="#38816b" d="M647 354Q682 290 731 348L748 385 719 363 712 379 680 349Z" />
+  <use href="#paw" transform="translate(718 490) scale(.94)" />
+  <path
+    fill="url(#hide)"
+    stroke="#0b2835"
+    stroke-width="8"
+    d="M406 261Q283 239 210 329L260 359Q318 323 397 352Z"
+  />
+  <path fill="#498d70" d="M224 327Q276 266 368 273L293 296 318 306 260 315Z" />
+  <use href="#paw" transform="translate(230 338) rotate(-10) scale(.8)" />
+  <path
+    fill="url(#hide)"
+    stroke="#0b2835"
+    stroke-width="10"
+    d="M530 277Q656 221 637 361L563 485 487 487 542 400 552 321"
+  />
+  <path fill="#418674" d="M592 275Q650 293 617 355L612 325 580 379 592 338 572 349Z" />
+  <use href="#paw" transform="translate(513 480) scale(1.08)" />
+  <use href="#paw" transform="translate(381 466) scale(.81)" />
+  <!-- Broad, forward-facing head. -->
+  <g transform="rotate(4 434 299)" stroke-linejoin="round">
+    <path
+      fill="url(#ivory)"
+      stroke="#0b2835"
+      stroke-width="6"
+      d="M355 209Q285 211 307 104C244 170 273 246 342 258ZM516 208Q600 190 555 92C646 158 606 240 525 253Z"
+    />
+    <path
+      fill="url(#hide)"
+      stroke="#0b2835"
+      stroke-width="9"
+      d="M327 264Q315 178 428 169Q541 158 559 258L592 246Q584 280 553 286L550 339 514 392 464 419 417 433 380 405 335 385 304 314 310 284Q281 282 279 250Z"
+    />
+    <path
+      fill="#3d8467"
+      d="M325 237Q341 166 461 179L503 193 441 189 415 206 410 190 379 204 402 220 355 211ZM552 268L578 255 558 277Z"
+    />
+    <path
+      fill="#0c3036"
+      d="M355 332L411 381 419 405 436 377 450 394 474 354 507 365 445 425 417 433 376 397Z"
+    />
+    <path
+      fill="#102632"
+      d="M323 255Q363 184 413 245L392 271 346 266ZM431 243Q504 178 531 261L484 276 448 268Z"
+    />
+    <path
+      fill="url(#ember)"
+      d="M339 248Q371 212 399 250Q372 268 339 248ZM445 249Q481 208 515 253Q474 277 445 249Z"
+    />
+    <path
+      fill="var(--ink-blue)"
+      d="M368 225Q382 244 371 261Q360 248 368 225ZM481 226Q495 241 481 264Q471 246 481 226Z"
+    />
+    <path fill="var(--light)" d="M353 239L364 236 360 242ZM464 238L475 234 471 241Z" />
+    <path
+      fill="#509479"
+      d="M320 237Q360 187 409 222L417 240Q374 204 320 237ZM434 233Q497 174 535 236Q491 197 434 233Z"
+    />
+    <path fill="#2b695c" d="M309 307Q318 255 390 267L418 246 448 270Q512 257 534 304L489 329 357 328Z" />
+    <path fill="var(--ink-blue)" d="M383 274Q414 249 455 273L417 300Z" />
+    <path fill="#579377" d="M391 272L410 272 409 279ZM427 279L430 270 448 271Z" />
+    <path
+      fill="#091f2d"
+      d="M319 301Q328 280 361 299Q420 319 487 293Q520 281 524 306L496 360Q412 378 338 349Z"
+    />
+    <path
+      fill="var(--light)"
+      d="M349 308Q417 326 494 304L476 335 465 319 450 337 433 321 421 339 407 324 391 338 379 321 368 334ZM362 347L385 333 395 344 408 333 422 345 436 333 450 342 465 332 481 345Q432 358 362 347Z"
+    />
+    <path
+      fill="url(#ivory)"
+      stroke="#102632"
+      stroke-width="5"
+      d="M325 311Q344 290 367 311L364 420Q322 372 325 311ZM475 310Q506 286 521 308Q517 378 460 422Q481 354 475 310Z"
+    />
+  </g>
+</Landscape>

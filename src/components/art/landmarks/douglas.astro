@@ -1,0 +1,63 @@
+---
+import Landscape from '../Landscape.astro';
+import Water from '../Water.astro';
+---
+
+<Landscape sun={[517, 233, 160]} birds={[424, 130, 0.87]}>
+  <path fill="var(--shade)" d="M0 440V343L194 262 413 328 547 342 735 283 945 308 1000 291V464Z" />
+  <path fill="var(--forest)" d="M0 399L188 363 305 382 451 363 583 391 938 358 1000 372V492H0Z" />
+  <Water y={423} reflection={568} />
+  <!-- The whaleback in her sailing years. -->
+  <path
+    fill="none"
+    stroke="var(--mid)"
+    stroke-width="3"
+    d="M219 327L388 162 781 250 919 316M382 154L382 308M811 137V296M811 143L935 348M811 160L752 300"
+  />
+  <path fill="var(--ink-blue)" d="M377 304V134H385V304ZM806 320V114H814V320ZM836 280L824 173H871L883 280Z" />
+  <path fill="var(--rust)" d="M385 140L441 150 386 168ZM827 196H873L878 233H832Z" />
+  <path
+    fill="var(--cloud)"
+    d="M838 167Q855 135 790 124Q706 127 665 80Q658 55 580 55Q708 33 734 76Q822 81 825 99Q890 108 859 168Z"
+  />
+  <path fill="var(--light)" d="M286 349V290H311V244H425V293H459V353ZM718 351V270H746V231H820V269H923V361Z" />
+  <path
+    fill="var(--ink-blue)"
+    d="M293 245H445V256H293ZM306 263H430V284H306ZM731 222H828V237H731ZM703 268H932V280H703ZM733 298H922V317H733Z"
+  />
+  {[0, 1, 2, 3, 4, 5].map((i) => (
+    <g fill="var(--pane)">
+      <path d={'M' + (316 + 19 * i) + ' 265h10v15h-10ZM' + (745 + 29 * i) + ' 300h16v14h-16Z'} />
+    </g>
+  ))}
+  <path
+    stroke="var(--ink-blue)"
+    fill="none"
+    stroke-width="8"
+    d="M409 313H742M485 313V371M570 313V371M655 313V371"
+  />
+  <path
+    fill="var(--rust)"
+    d="M144 344Q195 313 437 338L906 340Q978 340 932 406L873 451Q512 490 221 449Q161 419 144 344Z"
+  />
+  <path
+    fill="var(--ink-blue)"
+    d="M144 344Q203 328 428 349L898 350Q974 352 925 407L871 427Q413 461 187 409Z"
+  />
+  <path fill="var(--mid)" d="M207 349L898 357 722 374 401 367 179 389Z" />
+  <path fill="var(--light)" d="M245 334L935 341 859 348 315 344Z" />
+  <text
+    x="278"
+    y="404"
+    font-family="var(--font-display)"
+    font-size="31"
+    letter-spacing="4"
+    fill="var(--light)"
+  >
+    METEOR
+  </text>
+  <circle cx="205" cy="369" r="9" fill="var(--light)" />
+  <path fill="var(--rust)" d="M214 477L908 462 806 479 602 491 808 502 391 499 477 487Z" />
+  <path fill="var(--mid)" d="M246 514L832 507 642 519 728 529 357 523ZM297 557L787 543 608 568Z" />
+  <path fill="var(--foam)" d="M73 452L357 469 241 476ZM659 480L1000 448 895 478ZM471 536L858 525 634 540Z" />
+</Landscape>

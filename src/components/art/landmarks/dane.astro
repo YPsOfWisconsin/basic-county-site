@@ -1,0 +1,76 @@
+---
+import Landscape from '../Landscape.astro';
+import Water from '../Water.astro';
+---
+
+<Landscape sun={[463, 246, 167]} birds={[790, 125, 0.9]}>
+  <defs>
+    <pattern id="city" width="20" height="17" patternUnits="userSpaceOnUse">
+      <path fill="var(--pane)" d="M3 3H14V13H3Z" />
+    </pattern>
+  </defs>
+  <path
+    fill="var(--shade)"
+    d="M54 450V403H192V315H245V366H272V286H366V337H438V382H757V312H831V264H867V316H954V249H1000V460Z"
+  />
+  <path fill="var(--mid)" d="M100 450V365H225V386H298V321H379V397H871V347H899V281H949V312H1000V452Z" />
+  <path
+    fill="url(#city)"
+    d="M193 317H243V412H193ZM297 325H373V393H297ZM836 272H865V415H836ZM902 285H944V394H902Z"
+  />
+  <g transform="translate(616 0)">
+    <path fill="var(--light)" d="M-232 411V340L-157 309H-115L-87 264H87L115 309H158L232 340V420Z" />
+    <path
+      fill="var(--mid)"
+      d="M-106 314L0 269 106 314ZM-229 341L-155 310-119 340ZM129 340L152 307 224 341Z"
+    />
+    <path fill="var(--shade)" d="M-94 282V202H94V282ZM-217 408V351H218V411Z" />
+    <path fill="var(--light)" d="M-102 207C-91 76 91 76 102 207Z" />
+    <path fill="var(--shade)" d="M-7 110Q62 131 49 205H98Q97 130-7 110Z" />
+    <path
+      stroke="var(--mid)"
+      opacity=".65"
+      stroke-width="3"
+      fill="none"
+      d="M-78 205Q-75 131-4 108M-40 205Q-39 141 0 108M0 108V206M42 205Q40 141 0 108M76 205Q74 130 0 108"
+    />
+    <path
+      fill="var(--light)"
+      d="M-20 122V92L0 78 20 92V122ZM-109 201H109V216H-109ZM-110 271H110V287H-110ZM-251 340H251V356H-251Z"
+    />
+    <path fill="var(--amber)" d="M-16 87L-7 69-5 50-10 40-1 33 7 39 6 52 13 46 17 30 20 53 8 63 14 88Z" />
+    {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i) => (
+      <path
+        fill="var(--light)"
+        transform={'translate(' + i * 21 + ' 215)'}
+        d="M-9 0H9L6 10V52H9V59H-9V52H-6V10Z"
+      />
+    ))}
+    <path fill="var(--light)" d="M-146 330L0 270 146 330V342H-146Z" />
+    <path fill="var(--shade)" d="M-102 322L0 282 102 322Z" />
+    <path fill="var(--mid)" d="M-121 345H121V423H-121Z" />
+    {Array.from({ length: 15 }, (_, i) => (
+      <path
+        transform={'translate(' + (i - 7) * 29 + ' 344)'}
+        fill="var(--light)"
+        d="M-12 0H12L7 16V72H-7V16Z"
+      />
+    ))}
+  </g>
+  <path fill="var(--forest)" d="M0 429L215 386 341 401 439 382 591 410 826 389 942 407 1000 379V460H0Z" />
+  {[282, 325, 390, 478, 803, 853, 891].map((x, i) => (
+    <use
+      href="#oak"
+      transform={'translate(' + x + ' 464) scale(' + (i % 2 ? 0.77 : 0.52) + ')'}
+      fill="var(--pine)"
+    />
+  ))}
+  <Water y={435} reflection={467} />
+  <path
+    fill="var(--light)"
+    opacity=".73"
+    d="M489 444L780 449 626 454 704 463 543 459 638 454ZM512 475L725 479 659 486 698 497 546 489 609 486ZM589 514L705 521 581 519Z"
+  />
+  <use href="#sail" transform="translate(778 521) scale(1.22)" />
+  <use href="#sail" transform="translate(340 487) scale(.85)" />
+</Landscape>

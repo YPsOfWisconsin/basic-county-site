@@ -1,0 +1,91 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+
+// In track coordinates the top of the near rail is y=0. Each wheel is
+// positioned by its contact point, including the smaller coach wheels.
+const track = 'translate(607 543) rotate(-14)';
+const drivers = [4, 82, 160];
+const ties = [-472, -350, -236, -130, -32, 58, 141, 217, 286, 349, 406, 458];
+---
+
+<Landscape sun={[407, 265, 167]} palette="north">
+  <Woodland y={471} rise={55} />
+  <path fill="var(--pine)" d="M0 448L486 427 1000 390V650H0Z" />
+  <g fill="var(--pine)">
+    <use href="#spruce" transform="translate(271 494) scale(1.8)" />
+    <use href="#spruce" transform="translate(849 399) scale(2.2)" />
+    <use href="#spruce" transform="translate(973 421) scale(2.73)" />
+  </g>
+  <path
+    fill="var(--light)"
+    d="M503 221Q482 197 506 165Q486 129 530 128Q516 82 588 89Q606 28 709 53Q776-10 902 32Q979 19 1000 2V98Q966 71 918 93Q870 66 834 85Q812 116 750 91Q728 126 651 114Q653 153 579 151Q581 182 541 188L536 232Z"
+  />
+  <path fill="var(--shade)" d="M513 188Q530 141 581 139Q645 87 714 82Q672 96 669 125Q599 132 550 166Z" />
+  <g transform={track}>
+    <path fill="var(--stone)" d="M-700-153L480-58V59L-700 168Z" />
+    <path fill="var(--ink-blue)" d="M-700-138L480-48V35L-700 112Z" />
+    {ties.map((x) => (
+      <path
+        transform={`translate(${x} 0) scale(${1 - x / 960})`}
+        d="M-225-86L79 24 72 36-247-77Z"
+        fill="var(--stone)"
+      />
+    ))}
+    <path fill="var(--light)" d="M-700-105L480-32V-26L-700-92Z" />
+    <path fill="var(--mid)" d="M-690 0H480V14L-690 34Z" />
+    <path fill="var(--light)" d="M-690 0H480V6L-690 15Z" />
+    <path fill="var(--ink-blue)" d="M-236-122H461V-39H207L180-22H-170Z" />
+  </g>
+  <path fill="var(--rust)" d="M768 302L1000 254V389L767 447Z" />
+  <path fill="var(--amber)" d="M803 411L1000 366V374L803 420Z" />
+  <path fill="var(--ink-blue)" d="M761 290L1000 238V268L772 320Z" />
+  {[836, 891, 946].map((x) => (
+    <use href="#sash" x={x} y={315 - (x - 836) / 4} />
+  ))}
+  <g fill="var(--ink-blue)">
+    <path d="M637 477V248L816 221V462ZM466 311Q494 272 640 275V464L472 514Z" />
+    <path d="M488 326V235H477V196H552V235H543V326ZM600 278Q569 185 643 213L655 277ZM645 252V230L718 196 835 208 836 230 716 224 711 256Z" />
+    <circle cx="488" cy="389" r="117" />
+  </g>
+  <path fill="var(--mid)" d="M706 248L806 232V390L706 417ZM523 300L704 272V331L558 348Z" />
+  <path
+    fill="var(--pane)"
+    stroke="var(--shade)"
+    stroke-width="4"
+    d="M719 264L750 258V320L719 326ZM764 254L792 249V309L764 316Z"
+  />
+  <path stroke="var(--shade)" stroke-width="4" d="M557 305L698 280M603 407L695 390" />
+  <path fill="var(--rust)" d="M355 469L788 406V434L341 505Z" />
+  <circle cx="479" cy="384" r="98" fill="var(--mid)" stroke="var(--shade)" stroke-width="6" />
+  <circle cx="479" cy="384" r="75" fill="var(--ink-blue)" stroke="var(--amber)" stroke-width="5" />
+  <circle cx="479" cy="274" r="31" fill="var(--light)" stroke="var(--ink-blue)" stroke-width="10" />
+  <path fill="var(--light)" opacity="var(--beam)" d="M478 253L0 212V490L479 285Z" />
+  <text x="458" y="418" font-family="var(--font-display)" font-size="82" fill="var(--light)">
+    4
+  </text>
+  <g transform={track}>
+    <defs>
+      <g id="driver">
+        <ellipse cy="-46" rx="35" ry="46" fill="var(--shade)" />
+        <ellipse cy="-46" rx="31" ry="41" fill="var(--ink-blue)" />
+        <ellipse cy="-46" rx="23" ry="32" fill="var(--rust)" />
+        <path stroke="var(--ink-blue)" stroke-width="5" d="M0-82V-10M-26-46H26M-19-71L19-21M-19-21L19-71" />
+        <circle cy="-46" r="9" fill="var(--light)" />
+      </g>
+    </defs>
+    {drivers.map((x) => (
+      <use href="#driver" x={x} />
+    ))}
+    {[-65, 231, 292, 348, 397].map((x) => (
+      <use href="#driver" transform={`translate(${x} 0) scale(.63)`} />
+    ))}
+    <path stroke="var(--light)" stroke-linecap="round" stroke-width="8" d="M4-46H160" />
+  </g>
+  <path fill="var(--ink-blue)" d="M361 500L560 483 533 548 296 576Z" />
+  <path
+    stroke="var(--shade)"
+    stroke-width="7"
+    d="M371 509L331 562M411 505L375 557M452 503L420 552M495 498L464 547M536 495L504 542"
+  />
+</Landscape>

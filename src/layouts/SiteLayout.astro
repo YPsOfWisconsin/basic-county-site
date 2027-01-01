@@ -1,12 +1,21 @@
 ---
+import StateMark from '../components/StateMark.astro';
+import Arrow from '../components/Arrow.astro';
+import websites from '../config/county-websites.json';
 import CountyContact from '../components/CountyContact.astro';
 import { siteFor } from '../config/routes';
+import '../styles/theme.css';
 import '../styles/global.css';
 
 const site = siteFor(Astro.params.county);
 const clientId = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID?.trim();
 const showEditor = (clientId && site.slug) || (import.meta.env.DEV && !clientId);
-const initials = site.countyName.replace(/ County$/, '').split(' ').map(word => word[0]).join('');
+const external = site.preview && websites[site.slug as keyof typeof websites];
+const initials = site.countyName
+  .replace(/ County$/, '')
+  .split(' ')
+  .map((word) => word[0])
+  .join('');
 
 interface Props {
   title: string;
@@ -21,11 +30,11 @@ const socialImage = image ? new URL(image, Astro.site) : undefined;
 const navItems = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
-  { href: '/news', label: 'News' },
   { href: '/events', label: 'Events' },
-  { href: '/get-involved', label: 'Get involved' },
+  { href: '/news', label: 'News' },
   { href: '/documents', label: 'Documents' },
   { href: '/contact', label: 'Contact' },
+  { href: '/get-involved', label: 'Get involved' },
 ];
 ---
 
@@ -47,46 +56,115 @@ const navItems = [
     <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    {site.base && <div class="county-bar"><div class="container"><a href="/">← All counties</a>{site.preview && <span>Local preview · Sample content</span>}</div></div>}
+    <a class="skip-link" href="#main-content">
+      Skip to main content
+    </a>
+    {site.base && (
+      <div class="county-bar">
+        <div class="container">
+          <a href="/">← All counties</a>
+          {site.preview && (
+            <span>
+              Local preview
+              {external ? (
+                <>
+                  {' '}
+                  · <a href={external}>County website ↗</a>
+                </>
+              ) : (
+                ' · Sample content'
+              )}
+            </span>
+          )}
+        </div>
+      </div>
+    )}
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href={site.base + '/'} aria-label={`${site.partyName} home`}>
           {site.logoPath ? (
             <img src={site.logoPath} alt="" />
+          ) : site.base ? (
+            <StateMark />
           ) : (
-            <span class="brand-mark" aria-hidden="true">{initials}</span>
+            <span class="brand-mark" aria-hidden="true">
+              {initials}
+            </span>
           )}
-          <span>{site.partyName}</span>
+          <span>
+            {site.base ? (
+              <>
+                {site.shortName}
+                <small>Wisconsin</small>
+              </>
+            ) : (
+              site.partyName
+            )}
+          </span>
         </a>
-        <nav class="main-nav" aria-label="Main navigation">
+        <button class="menu-toggle" aria-controls="site-links" aria-expanded="false" hidden>
+          Menu ☰
+        </button>
+        <nav class="main-nav" id="site-links" aria-label="Main navigation">
           {navItems.map((item) => (
             <a
+              class:list={{ 'nav-action': item.href === '/get-involved', 'nav-home': item.href === '/' }}
               href={site.base + item.href}
-              aria-current={Astro.url.pathname.replace(/\/$/, '') === site.base + item.href.replace(/\/$/, '') ? 'page' : undefined}
+              aria-current={
+                Astro.url.pathname.replace(/\/$/, '') === site.base + item.href.replace(/\/$/, '')
+                  ? 'page'
+                  : undefined
+              }
             >
               {item.label}
+              {item.href === '/get-involved' && <Arrow />}
             </a>
           ))}
         </nav>
       </div>
     </header>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
+      const menu = document.querySelector('#site-links')!;
+      const expanded = () => toggle.getAttribute('aria-expanded') === 'true';
+      const close = () => toggle.setAttribute('aria-expanded', 'false');
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(!expanded())));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && expanded()) {
+          close();
+          toggle.focus();
+        }
+      });
+      for (const type of ['click', 'focusin']) {
+        document.addEventListener(type, (event) => {
+          if (event.target instanceof Node && !menu.contains(event.target) && !toggle.contains(event.target))
+            close();
+        });
+      }
+    </script>
     <main id="main-content">
       <slot />
     </main>
     <footer class="site-footer">
       <div class="container footer-inner">
         <div>
-          <p><strong>{site.partyName}</strong></p>
+          <p>
+            <strong>{site.partyName}</strong>
+          </p>
           <p>Neighbors working together in {site.countyName}.</p>
-          <p><CountyContact /></p>
+          <p>
+            <CountyContact />
+          </p>
         </div>
         <div class="footer-links" aria-label="Footer links">
           {site.base && <a href="/">All counties</a>}
           {showEditor && <a href={site.base + '/admin/'}>Admin login</a>}
           <a href={site.base + '/privacy'}>Privacy</a>
           {site.socialLinks.map((social) => (
-            <a href={social.url} rel="noreferrer">{social.label}</a>
+            <a href={social.url} rel="noreferrer">
+              {social.label}
+            </a>
           ))}
         </div>
       </div>

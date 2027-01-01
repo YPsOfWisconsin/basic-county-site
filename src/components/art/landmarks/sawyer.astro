@@ -1,0 +1,178 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+import Water from '../Water.astro';
+// The body narrows quickly toward the tail. Keep the markings inside the silhouette.
+const bands = Array.from({ length: 14 }, (_, i) => ({
+  x: 520 + 25 * i,
+  y: 193 + 11 * i,
+  h: 1.22 - 0.063 * i + 0.045 * Math.sin(i * 3.6),
+}));
+---
+
+<Landscape sun={[457, 215, 166]} birds={[735, 119, 0.98]} palette="marsh">
+  <defs>
+    <linearGradient id="musky" x1=".54" y1=".17" x2=".4" y2=".83">
+      <stop stop-color="#254845" />
+      <stop offset=".22" stop-color="#6f8655" />
+      <stop offset=".55" stop-color="#a9a563" />
+      <stop offset=".89" stop-color="var(--light)" />
+      <stop offset="1" stop-color="var(--amber)" />
+    </linearGradient>
+    <linearGradient id="gill" x1=".12" y1=".33" x2=".91" y2=".75">
+      <stop stop-color="#9caf71" />
+      <stop offset=".5" stop-color="#597952" />
+      <stop offset="1" stop-color="#203f3d" />
+    </linearGradient>
+    <pattern id="scales" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(21)">
+      <path d="M0 0Q7 11 14 0M-7 7Q0 18 7 7T21 7" stroke="#123943" stroke-width="1.6" fill="none" />
+    </pattern>
+    <path
+      id="flank"
+      d="M405 178Q430 135 473 166C606 212 711 305 863 328L866 372C778 372 741 431 657 424Q558 416 421 337Z"
+    />
+    <clipPath id="flank-clip">
+      <use href="#flank" />
+    </clipPath>
+    <g id="visitor" fill="var(--ink-blue)">
+      <circle cy="-34" r="6" />
+      <path d="M-9-18Q-9-29-2-28H4L10-16 9 3H-10Z" />
+    </g>
+  </defs>
+  <Woodland y={458} />
+  <path fill="var(--pine)" d="M0 439L204 409 313 444 368 397 526 427 810 382 1000 405V518H0Z" />
+  <use href="#spruce" transform="translate(1003 456) scale(1.18)" fill="var(--pine)" />
+  <use href="#spruce" transform="translate(265 470) scale(.95)" fill="var(--pine)" />
+  <!-- The entrance underneath the fish and the edge of the pond. -->
+  <path fill="var(--stone)" d="M566 355H782V480L549 462Z" />
+  <path fill="var(--mid)" d="M669 408L799 388V467L670 480Z" />
+  <path fill="var(--ink-blue)" d="M722 469V424H762V469ZM568 388L690 430V446L563 412Z" />
+  <path fill="var(--light)" d="M709 466L760 457 802 464 729 480Z" />
+  <path fill="var(--field)" d="M0 464L430 445 679 471 1000 436V547H0Z" />
+  <Water y={490} reflection={446} />
+  <path fill="var(--light)" d="M168 473L592 484 1000 460V481L606 502 170 490Z" />
+  <path
+    fill="var(--mid)"
+    d="M404 504L835 492 737 509 826 521 591 530 649 517 449 524 566 511ZM450 554L712 541 575 560Z"
+  />
+  <path fill="var(--foam)" d="M320 529L637 528 475 535ZM613 545L876 522 733 543Z" />
+  <g transform="translate(6 0) scale(.965 1)">
+    <!-- The taper of the forked tail, dorsal fin and far pectoral fin. -->
+    <g stroke="var(--ink-blue)" stroke-width="6" stroke-linejoin="round">
+      <path
+        fill="url(#gill)"
+        d="M822 322Q875 316 913 274Q936 260 963 274Q905 341 964 414Q910 430 852 374L819 371Z"
+      />
+      <path fill="url(#gill)" d="M699 301Q748 291 761 245Q794 244 818 278L808 326Z" />
+      <path fill="var(--pine)" d="M469 330Q431 359 438 424Q487 420 500 365Z" />
+      <path fill="url(#gill)" d="M701 401Q751 448 800 429L770 371Z" />
+    </g>
+    <path
+      stroke="var(--field)"
+      stroke-width="3"
+      fill="none"
+      d="M845 339L937 282M848 344L925 310M848 348L916 333M850 354L920 360M848 361L925 386M856 367L945 409M718 306L768 255M741 314L790 262M761 317L807 275M736 404L783 424"
+    />
+    <use href="#flank" fill="url(#musky)" stroke="var(--ink-blue)" stroke-width="7" />
+    <g clip-path="url(#flank-clip)">
+      {bands.map(({ x, y, h }, i) => (
+        <path
+          transform={`translate(${x} ${y}) scale(1 ${h})`}
+          fill="var(--pine)"
+          opacity={i % 2 ? '.84' : '.68'}
+          d="M-6-16Q15 8 9 46L5 87Q6 120-3 146L-9 104-6 74-10 54Z"
+        />
+      ))}
+      <use href="#flank" fill="url(#scales)" opacity=".4" />
+      <path fill="var(--light)" opacity=".46" d="M473 152Q745 282 891 319L842 338Q745 316 619 240Z" />
+      <path fill="var(--light)" opacity=".72" d="M514 362Q664 434 791 377L711 452 526 422Z" />
+    </g>
+    <path
+      fill="var(--amber)"
+      stroke="var(--ink-blue)"
+      stroke-width="5"
+      d="M474 333Q465 402 525 456Q541 413 530 366Z"
+    />
+    <path
+      stroke="var(--mid)"
+      stroke-width="3"
+      fill="none"
+      d="M481 347Q479 395 521 442M490 352L524 431M504 354L526 414M517 360L527 395"
+    />
+    <!-- Long, upturned jaw and the public viewing platform inside it. -->
+    <path
+      fill="url(#gill)"
+      stroke="var(--ink-blue)"
+      stroke-width="6"
+      stroke-linejoin="round"
+      d="M241 171Q265 151 313 166L402 170Q425 137 465 159Q530 181 537 237Q544 335 467 364L390 341Q236 327 197 272Q189 254 215 254L350 258 378 246Q320 189 244 187Z"
+    />
+    <path
+      fill="var(--ink-blue)"
+      d="M243 173Q324 157 403 250L408 271Q314 251 196 271L345 248Q308 189 242 187Z"
+    />
+    <path fill="var(--rust)" d="M258 177Q307 175 360 224L324 210Z" />
+    <path
+      fill="var(--light)"
+      d="M246 185L259 186 258 205ZM266 189L279 193 276 208ZM284 195L296 201 293 218ZM303 205L314 213 309 223ZM204 256L218 241 219 256ZM226 254L234 238 239 254Z"
+    />
+    <use href="#visitor" transform="translate(274 252)" />
+    <use href="#visitor" transform="translate(303 251) scale(.83)" />
+    <path
+      stroke="var(--ink-blue)"
+      stroke-width="5"
+      stroke-linecap="round"
+      fill="none"
+      d="M269 231L251 216M280 231L289 243M307 233L317 226"
+    />
+    <path
+      fill="none"
+      stroke="var(--ink-blue)"
+      stroke-width="3"
+      d="M242 256V237L336 233V255M260 236V257M284 235V254M312 235V254"
+    />
+    <path fill="var(--light)" d="M195 263Q275 250 339 254L317 259Z" />
+    <path fill="#b8b476" d="M193 268Q300 262 425 301L408 331Q241 320 193 268Z" />
+    <path fill="var(--ink-blue)" d="M194 269Q289 256 421 296L410 307Q288 267 194 269Z" />
+    <path fill="var(--light)" d="M226 284Q287 311 398 316L409 329Q282 321 226 284Z" />
+    <path
+      fill="url(#musky)"
+      stroke="var(--pine)"
+      stroke-width="6"
+      d="M299 165Q386 173 416 262C388 275 374 228 354 208Q334 179 299 165Z"
+    />
+    <!-- Layered gill plates, small high-set eye and the fluted underside. -->
+    <path fill="var(--field)" d="M375 315Q485 340 526 267Q496 364 447 354L398 338Z" />
+    <path
+      fill="url(#gill)"
+      stroke="var(--pine)"
+      stroke-width="6"
+      d="M446 166Q502 150 530 230Q499 319 456 312L421 301Q442 244 409 216Z"
+    />
+    <path
+      fill="url(#musky)"
+      stroke="var(--pine)"
+      stroke-width="5"
+      d="M393 207Q458 209 457 166Q507 192 483 262L450 301Q404 283 393 207Z"
+    />
+    <path
+      stroke="var(--pine)"
+      stroke-width="4"
+      d="M405 321Q416 338 442 347M423 320Q438 337 456 346M440 318Q455 333 472 339M457 316L486 328M476 308L496 316"
+      fill="none"
+    />
+    <path fill="var(--light)" d="M311 164L410 164Q413 142 447 152L468 171 413 178Z" />
+    <ellipse
+      cx="433"
+      cy="170"
+      rx="24"
+      ry="21"
+      fill="var(--amber)"
+      stroke="var(--ink-blue)"
+      stroke-width="5"
+    />
+    <circle cx="429" cy="168" r="13" fill="var(--ink-blue)" />
+    <circle cx="425" cy="164" r="5" fill="var(--light)" />
+    <path fill="var(--ink-blue)" d="M392 182Q436 211 473 173Q444 221 392 182ZM268 168L287 170 279 174Z" />
+  </g>
+</Landscape>

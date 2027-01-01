@@ -1,0 +1,43 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+---
+
+<Landscape sun={[491, 212, 163]} birds={[782, 121, 1]} palette="autumn">
+  <Woodland y={499} rise={70} fall />
+  <path fill="var(--amber)" d="M0 489L365 433 675 411 1000 428V650H0Z" />
+  <!-- Staggered stair flights within the timber lookout. -->
+  <g fill="none" stroke="var(--ink-blue)">
+    <path stroke-width="19" d="M511 480L545 88M582 456L594 78M692 503L673 88M754 450L721 81" />
+    {[0, 1, 2, 3].map((i) => (
+      <g transform={'translate(0 ' + (100 + i * 85) + ')'}>
+        <path stroke-width="8" d="M530 41H687L735 13H579Z" />
+        <path stroke="var(--stone)" stroke-width="14" d={i % 2 ? 'M531 48L691 125' : 'M686 42L532 121'} />
+        <path stroke-width="4" d={i % 2 ? 'M533 18L683 99' : 'M678 14L530 94'} />
+        <path stroke-width="5" d="M680 42L741 96M735 15L684 122" />
+      </g>
+    ))}
+    <path stroke-width="10" d="M508 135H684L746 103H575Z" />
+    <path
+      stroke-width="5"
+      d="M514 132V82H682L742 60V104M680 85V137M513 81L580 62H741M540 82V137M574 82V137M608 82V137M642 82V137M711 74V121"
+    />
+    <path stroke="var(--light)" stroke-width="3" d="M514 81H678L745 58M514 132H685L745 104M523 384L545 143" />
+  </g>
+  <Woodland y={604} rise={94} fall />
+  <path fill="var(--pine)" d="M0 531L277 593 805 475 1000 497V650H0Z" />
+  {[307, 381, 427, 555, 643, 736, 809, 916, 989].map((x, i) => (
+    <use
+      href="#oak"
+      transform={
+        'translate(' + x + ' ' + (631 - Math.round(x * 0.1)) + ') scale(' + ((i % 3) * 0.25 + 0.75) + ')'
+      }
+      fill={['var(--amber)', 'var(--rust)', 'var(--forest)'][i % 3]}
+    />
+  ))}
+  <g fill="var(--ink-blue)">
+    <use href="#spruce" transform="translate(917 591) scale(2.61)" />
+    <use href="#spruce" transform="translate(851 628) scale(1.73)" />
+    <use href="#spruce" transform="translate(272 635) scale(2.65)" />
+  </g>
+</Landscape>

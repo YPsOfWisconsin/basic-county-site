@@ -1,0 +1,31 @@
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/dm.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Anton;
+  src: url('/fonts/anton.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --color-navy: #0b213b;
+  --color-paper: #f9f6ed;
+  --color-blue: #175879;
+  --color-red: #d92332;
+  --color-ink: #192c41;
+  --color-muted: #516177;
+  --color-border: #ccd6dc;
+  --color-surface: #f2f6f6;
+  --color-white: #fff;
+  --font-display: Anton, Impact, sans-serif;
+  --font-body: 'DM Sans', 'Segoe UI', Arial, sans-serif;
+}
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--color-navy);
+}

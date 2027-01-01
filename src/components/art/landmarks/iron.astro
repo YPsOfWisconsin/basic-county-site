@@ -1,0 +1,42 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+---
+
+<Landscape sun={[553, 260, 180]} palette="autumn" birds={[836, 118, 0.9]}>
+  <Woodland y={481} fall />
+  <path fill="var(--pine)" d="M0 431L305 459 846 418 1000 440V650H0Z" />
+  <path fill="var(--stone)" d="M184 650L465 518 651 472 797 484 584 545 736 650Z" />
+  <!-- Two sets of legs and inclined guides meet just below the sheave deck. -->
+  <g fill="none">
+    <g stroke="var(--mid)" stroke-width="11">
+      <path d="M477 479L599 149 701 135 721 463M512 381H722M542 298H713M565 218H706" />
+      <path stroke-width="6" d="M519 374L709 300 574 219 701 136 726 367M701 218L555 305 719 377 485 463" />
+    </g>
+    <g stroke="var(--ink-blue)" stroke-width="13">
+      <path d="M402 532L572 155 589 67H693L742 486M564 172H729V151H548V171H563ZM437 464H735M477 369H724M515 281H710M566 194H708" />
+      <path d="M584 484L631 171H661L695 507M629 168L634 68M587 68L683 111 692 67 621 113Z" stroke-width="7" />
+      <path d="M486 371L707 283 566 195 725 369 433 464M534 282L728 463M520 276L693 171" stroke-width="6" />
+      <path d="M576 153V125H718V153M608 152V125M678 151V124" stroke-width="4" />
+      {Array.from({ length: 13 }, (_, i) => (
+        <path stroke-width="5" d={'M' + (625 - i * 3.6) + ' ' + (200 + 22 * i) + 'h' + (40 + i * 6)} />
+      ))}
+    </g>
+    <path stroke="var(--rust)" stroke-width="5" d="M416 510L579 171H722M698 119L737 484M584 68H701" />
+  </g>
+  <g fill="var(--pine)">
+    <use href="#spruce" transform="translate(839 540) scale(2.7)" />
+    <use href="#spruce" transform="translate(318 546) scale(2.1)" />
+  </g>
+  {[291, 369, 447, 752, 831, 920, 969].map((x, i) => (
+    <use
+      href="#oak"
+      fill={i % 2 ? 'var(--amber)' : 'var(--rust)'}
+      transform={
+        'translate(' + x + ' ' + (561 + 18 * (i % 2)) + ') scale(' + (i % 3 === 0 ? 1.53 : 0.94) + ')'
+      }
+    />
+  ))}
+  <path fill="var(--ink-blue)" d="M0 530L295 498 485 589 252 650H0ZM724 534L836 473 1000 466V650H638Z" />
+  <path fill="var(--amber)" d="M303 650L493 575 627 558 513 586 471 630Z" />
+</Landscape>

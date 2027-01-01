@@ -1,0 +1,35 @@
+---
+interface Props {
+  y?: number;
+  rise?: number;
+  fall?: boolean;
+}
+const { y = 460, rise = 0, fall = false } = Astro.props;
+const woods = Array.from({ length: 26 }, (_, i) => {
+  const x = 28 + 39 * i,
+    height = Math.round(y - 12 * Math.sin(i * 0.73) - (rise * x) / 1000);
+  const scale = (39 + ((i * 29) % 51)) / 100;
+  return { transform: 'translate(' + x + ' ' + height + ') scale(' + scale + ')', leaf: fall && i % 3 !== 1 };
+});
+---
+
+<g transform={'translate(0 ' + y + ') skewY(' + (-Math.atan(rise / 1000) * 180) / Math.PI + ')'}>
+  <path
+    fill="var(--mid)"
+    opacity=".35"
+    d="M0-94L86-101 141-82 302-125 355-114 413-105 526-67 613-74 743-136 876-114 1000-150V31H0Z"
+  />
+  <path
+    fill="var(--forest)"
+    opacity=".8"
+    d="M0-58L209-49 311-78 427-57 514-82 652-92 802-59 902-84 1000-85V39H0Z"
+  />
+  <path fill="var(--mid)" d="M0-39Q297-12 527-39T1000-45V45H0Z" />
+</g>
+{woods.map(({ transform, leaf }, i) => (
+  <use
+    href={leaf ? '#oak' : '#spruce'}
+    transform={transform}
+    fill={leaf ? (i % 2 ? 'var(--rust)' : 'var(--amber)') : i % 3 ? 'var(--mid)' : 'var(--forest)'}
+  />
+))}

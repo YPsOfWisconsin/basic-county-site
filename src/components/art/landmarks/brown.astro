@@ -1,0 +1,64 @@
+---
+import Landscape from '../Landscape.astro';
+---
+
+<Landscape sun={[711, 218, 166]} palette="prairie" birds={[342, 123, 0.95]}>
+  <defs>
+    <pattern id="curtain-wall" width="29" height="32" patternUnits="userSpaceOnUse">
+      <path fill="var(--water)" stroke="var(--mid)" stroke-width="4" d="M0 0H29V32H0Z" />
+      <path fill="var(--shade)" d="M3 4H10L24 29H16Z" />
+    </pattern>
+    <g id="lamps">
+      <path fill="var(--ink-blue)" d="M-4 0H4L10 141H-9Z" />
+      <path fill="var(--mid)" d="M-50-39H50V13H-50Z" />
+      {Array.from({ length: 15 }, (_, i) => (
+        <circle fill="var(--light)" cx={(i % 5) * 19 - 38} cy={Math.floor(i / 5) * 16 - 29} r="6" />
+      ))}
+      <circle fill="var(--light)" opacity="var(--beam)" r="44" cy="-14" />
+    </g>
+  </defs>
+  <use href="#lamps" transform="translate(365 200) rotate(-7)" />
+  <use href="#lamps" transform="translate(864 170) rotate(7)" />
+  <path fill="var(--pine)" d="M96 348L283 243 528 224H738L966 240 1000 250V515H125Z" />
+  <path fill="var(--amber)" d="M174 296L347 248 977 255 1000 283 818 268 347 264Z" />
+  <path fill="var(--rust)" d="M191 339L410 269 921 264 1000 289V495H191Z" />
+  <path fill="url(#boards)" d="M191 339L410 269 921 264 1000 289V495H191Z" />
+  {[234, 311, 392, 865, 942].map((x) => (
+    <g transform={'translate(' + x + ' 359)'}>
+      <path fill="var(--ink-blue)" d="M-25 128V-16Q0-53 25-16V128Z" />
+      <path fill="var(--pane)" d="M-17 8V-11Q0-42 17-11V8Z" />
+    </g>
+  ))}
+  <path fill="var(--pine)" d="M364 460V234Q615 117 860 234V468Z" />
+  <path fill="url(#curtain-wall)" d="M399 462V253Q621 146 826 253V466Z" />
+  <path fill="var(--amber)" d="M349 232Q614 107 876 232L858 244Q614 136 367 246Z" />
+  <path fill="var(--pine)" d="M337 393H887V491H337ZM340 263H885V321H340Z" />
+  <text
+    x="613"
+    y="306"
+    text-anchor="middle"
+    font-family="var(--font-display)"
+    font-size="43"
+    letter-spacing="6"
+    fill="#ffcf4c"
+  >
+    LAMBEAU FIELD
+  </text>
+  <path fill="var(--light)" d="M320 382H915L872 405H349ZM296 495H932L997 517H184Z" />
+  {[380, 458, 536, 614, 692, 770, 848].map((x) => (
+    <g transform={'translate(' + x + ' 412)'}>
+      <path fill="var(--stone)" d="M-34-8H34V83H-34Z" />
+      <path fill="var(--ink-blue)" d="M-23 82V21Q0-9 23 21V82Z" />
+      <path fill="var(--pane)" d="M-16 25Q0 4 16 25V36H-16Z" />
+    </g>
+  ))}
+  <path fill="var(--forest)" d="M0 490H1000V650H0Z" />
+  <path fill="var(--mid)" d="M103 492H1000V509L724 503 883 650H194L559 501Z" />
+  <path
+    fill="var(--shade)"
+    d="M171 498H946L912 510 684 505 770 650H332L555 506H87ZM207 614L511 530 383 602Z"
+  />
+  <path fill="var(--light)" d="M278 512H804L754 519H197ZM515 551L808 560 565 561Z" />
+  <use href="#oak" transform="translate(252 556) scale(1.43)" fill="var(--forest)" />
+  <use href="#oak" transform="translate(961 541) scale(1.52)" fill="var(--pine)" />
+</Landscape>

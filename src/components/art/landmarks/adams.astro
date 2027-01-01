@@ -1,0 +1,63 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+---
+
+<Landscape sun={[450, 245, 169]} birds={[795, 119, 1]} palette="autumn">
+  <Woodland y={494} />
+  <path
+    fill="var(--mid)"
+    d="M128 534L308 398 388 355 414 242 463 230 488 166 578 152 607 173 655 168 744 205 760 275 816 298 890 474 1000 494V650H0Z"
+  />
+  <path
+    fill="var(--stone)"
+    d="M299 440L394 354 422 248 492 228 506 167 589 164 557 211 594 239 545 293 560 353 521 390 533 423Z"
+  />
+  <path
+    fill="var(--amber)"
+    d="M322 413L394 354 422 248 483 234 453 277 502 281 402 315 417 348ZM486 245L506 166 589 164 539 184 552 194 502 203 530 214ZM423 383L477 311 560 281 491 326 509 350Z"
+  />
+  <path
+    fill="var(--rust)"
+    d="M584 169L619 192 598 267 647 246 624 340 650 410 553 390 566 332 540 288ZM672 210L727 229 760 280 705 260 719 325 681 385Z"
+  />
+
+  <path fill="url(#lines)" d="M493 220L599 196 516 334 382 407ZM681 224L742 248 689 357Z" />
+  <path
+    fill="var(--ink-blue)"
+    d="M390 315L471 289 411 311ZM491 230L559 218 505 230ZM564 279L572 238 591 217ZM420 366L542 342 476 360ZM641 207L661 339 644 316Z"
+  />
+  <path
+    fill="var(--pine)"
+    d="M395 252L425 222 476 218 484 160 580 145 682 173 750 209 652 191 590 176 507 176 493 231Z"
+  />
+  <g fill="var(--pine)">
+    {[489, 511, 534, 579, 617, 673, 711].map((x, i) => (
+      <use
+        href="#spruce"
+        transform={
+          'translate(' +
+          x +
+          ' ' +
+          (168 + Math.round((x - 532) ** 2 / 810)) +
+          ') scale(' +
+          (0.38 + (i % 3) * 0.16) +
+          ')'
+        }
+      />
+    ))}
+  </g>
+  <Woodland y={526} rise={103} fall />
+  <path fill="var(--pine)" d="M0 503L342 512 689 429 1000 373V650H0Z" />
+  <path fill="var(--field)" d="M0 512Q385 576 854 442L624 532 707 522 300 650H0Z" />
+  <path
+    fill="var(--amber)"
+    d="M122 649Q239 583 475 554L379 554 715 478Q548 541 503 545L546 553 329 607 262 650Z"
+  />
+  <g fill="var(--ink-blue)">
+    <use href="#spruce" transform="translate(869 556) scale(2.1)" />
+    <use href="#spruce" transform="translate(971 577) scale(3.1)" />
+    <use href="#spruce" transform="translate(770 596) scale(1.2)" />
+  </g>
+  <use href="#oak" transform="translate(411 548) scale(1.2)" fill="var(--rust)" />
+</Landscape>

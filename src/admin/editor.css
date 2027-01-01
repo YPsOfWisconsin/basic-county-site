@@ -7,13 +7,11 @@
 body {
   margin: 0;
   background: #f4f6fa;
-  color: #172f50;
-  font:
-    16px/1.5 system-ui,
-    sans-serif;
+  color: var(--color-navy);
+  font: 16px/1.5 var(--font-body);
 }
 header {
-  background: #142d4e;
+  background: var(--color-navy);
   color: white;
 }
 header div,
@@ -39,7 +37,7 @@ strong {
 a,
 button {
   color: inherit;
-  font: 600 15px system-ui;
+  font: 600 15px var(--font-body);
   text-decoration: none;
 }
 a:hover {
@@ -60,7 +58,7 @@ button:disabled {
   cursor: default;
 }
 .primary {
-  background: #194dab;
+  background: var(--color-blue);
   color: white;
 }
 .primary:hover {
@@ -125,10 +123,10 @@ small {
 input,
 textarea {
   display: block;
-  border: 1px solid #b6c4d6;
+  border: 1px solid var(--color-muted);
   color: #26384f;
   width: 100%;
-  font: 400 16px/1.5 system-ui;
+  font: 400 16px/1.5 var(--font-body);
   padding: 10px 12px;
   margin-top: 7px;
   border-radius: 7px;

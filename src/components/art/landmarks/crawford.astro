@@ -1,0 +1,49 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+---
+
+<Landscape sun={[455, 242, 169]} birds={[355, 118, 0.83]} palette="prairie">
+  <Woodland y={425} fall />
+  <path fill="var(--field)" d="M0 405H1000V650H0Z" />
+  <path
+    fill="var(--forest)"
+    d="M211 467L888 417 1000 453V498L595 499 810 475ZM330 587L877 519 1000 540 769 545 331 621Z"
+  />
+  <path fill="var(--light)" d="M110 649L522 559 670 480H728L561 585 366 649Z" />
+  <path fill="var(--rust)" d="M467 264V152H496V266ZM772 257V151H800V264Z" />
+  <path fill="var(--ink-blue)" d="M459 151H505V164H459ZM765 151H808V164H765Z" />
+  <path fill="var(--mid)" d="M356 258L466 181H799L894 258Z" />
+  <path fill="var(--amber)" d="M416 247H848V456H416Z" />
+  <path fill="var(--stone)" d="M416 253H846V268H416ZM743 258H851V461H743Z" />
+  <path fill="var(--light)" d="M366 241H892V256H366ZM383 352H872V370H383Z" />
+  <path fill="var(--mid)" d="M378 353L414 323H857L886 354Z" />
+  <path fill="var(--light)" d="M561 176V107H686V176ZM550 110L626 67 703 110Z" />
+  <path fill="var(--ink-blue)" d="M533 113L624 65 710 107 693 111 623 81 549 119ZM372 370H884V456H372Z" />
+  {[571, 613, 654].map((x) => (
+    <use href="#sash" x={x} y="118" />
+  ))}
+  {[413, 488, 564, 640, 716, 792].map((x) => (
+    <g transform={'translate(' + x + ' 272)'}>
+      <path fill="var(--pine)" d="M-11 0H40V48H-11Z" />
+      <use href="#sash" />
+      <use href="#sash" y="109" />
+    </g>
+  ))}
+  {[388, 463, 539, 615, 691, 767, 849].map((x) => (
+    <path
+      transform={'translate(' + x + ' 369)'}
+      d="M-23-4H24L7 15V83H14V91H-15V83H-6V15Z"
+      fill="var(--light)"
+    />
+  ))}
+  <path fill="var(--shade)" d="M364 454H890V468H364ZM571 469H730L787 504H519Z" />
+  <path fill="var(--light)" d="M524 493H774V501H522ZM549 478H753V485H546Z" />
+  <use href="#oak" transform="translate(286 512) scale(2.15)" fill="var(--forest)" />
+  <use href="#oak" transform="translate(940 490) scale(2.73)" fill="var(--pine)" />
+  <g fill="var(--pine)">
+    {[299, 361, 429, 473, 837, 894, 951, 990].map((x) => (
+      <use href="#oak" transform={'translate(' + x + ' 535) scale(.75)'} />
+    ))}
+  </g>
+</Landscape>

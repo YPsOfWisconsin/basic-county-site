@@ -1,0 +1,50 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+---
+
+<Landscape sun={[676, 227, 170]} palette="prairie" birds={[394, 115, 0.87]}>
+  <defs>
+    <g id="capitol-house">
+      <path fill="var(--shade)" d="M0 118L117 27 217 119V312L0 281Z" />
+      <path fill="var(--light)" d="M217 119H458V299L217 312Z" />
+      <path fill="url(#boards)" opacity=".44" d="M0 125L119 35 210 115H458V300L210 312 0 282Z" />
+      <path fill="var(--mid)" d="M-22 135L103 7 359 24 479 121 201 139 103 30Z" />
+      <path fill="var(--ink-blue)" d="M100 15L357 30 465 115 211 128Z" />
+      <path fill="var(--light)" d="M-26 132L102 0 209 125 478 113 474 126 204 140 102 23-16 146Z" />
+      <path fill="var(--rust)" d="M152 55V0H180V80ZM355 28V5H378V46Z" />
+      <path fill="var(--ink-blue)" d="M147-3H185V8H147ZM349 1H385V10H349Z" />
+      <path fill="var(--light)" d="M25 284V184H84V294Z" />
+      <path fill="var(--rust)" d="M36 288V199H75V295Z" />
+      <use href="#sash" x="100" y="80" />
+      <use href="#sash" x="137" y="195" />
+      {[239, 301, 363, 418].map((x) => (
+        <g>
+          <use href="#sash" x={x} y="160" />
+          <use href="#sash" x={x} y="238" />
+        </g>
+      ))}
+      <path fill="var(--mid)" d="M0 275L218 302 458 290V308L215 321 0 292Z" />
+    </g>
+  </defs>
+  <Woodland y={415} />
+  <path fill="var(--field)" d="M0 392L487 423 1000 370V650H0Z" />
+  <path fill="var(--forest)" d="M100 428L428 391 647 439 995 433V517L641 476 528 496 362 449Z" />
+  <use href="#capitol-house" transform="translate(269 252) scale(.57)" />
+  <use href="#capitol-house" transform="translate(539 165) scale(.94)" />
+  <path fill="var(--light)" d="M267 650L331 557 559 431 622 441 477 560 508 650Z" />
+  <use href="#oak" fill="var(--forest)" transform="translate(301 501) scale(1.41)" />
+  <use href="#oak" fill="var(--pine)" transform="translate(981 528) scale(2.4)" />
+  <path
+    fill="var(--ink-blue)"
+    d="M531 530L550 528 1000 482V495L551 538 531 543ZM550 581L998 508V524L545 591Z"
+  />
+  {[293, 550, 692, 831, 960].map((x, i) => (
+    <path
+      transform={'translate(' + x + ' ' + (558 - i * 20) + ')'}
+      fill="var(--pine)"
+      d="M0-33L13-39 19 57 1 59Z"
+    />
+  ))}
+  <path fill="var(--ink-blue)" d="M0 522L305 569V581L0 535ZM0 560L303 598V611L0 576Z" />
+</Landscape>

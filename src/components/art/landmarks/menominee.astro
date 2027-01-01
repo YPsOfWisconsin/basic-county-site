@@ -1,0 +1,49 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+import Water from '../Water.astro';
+---
+
+<Landscape sun={[561, 206, 137]} palette="north">
+  <Woodland y={354} rise={56} />
+  <path fill="var(--pine)" d="M0 200L172 257 332 293 492 331 709 330 867 281 1000 232V402H0Z" />
+  <Water y={335} reflection={530} />
+  <path
+    fill="var(--ink-blue)"
+    d="M0 317L200 295 338 319 408 353 256 371 48 367ZM680 351L889 275 1000 302V380L853 365Z"
+  />
+  <path fill="var(--mid)" d="M317 375L699 359 944 380 1000 404 715 395 319 410Z" />
+  <path
+    fill="var(--foam)"
+    d="M165 388L545 373 897 369 952 393 874 381 885 414 815 388 774 400 715 382 685 416 592 388 568 411 476 395 466 422 419 397 330 417 273 399Z"
+  />
+  <path
+    fill="var(--light)"
+    d="M318 418L561 409 676 426 603 425 539 437ZM618 402L920 412 744 432ZM178 494L412 478 537 495 408 487 238 514ZM433 567L498 536 748 500 644 529 521 543Z"
+  />
+  <path
+    fill="var(--ink-blue)"
+    d="M169 462L201 423 303 412 400 451 254 458ZM604 466L684 428 762 442 779 468ZM736 533L825 451 1000 422V560Z"
+  />
+  <path
+    fill="var(--shade)"
+    d="M623 455L683 426 757 443 685 436ZM780 517L847 455 922 441 858 465ZM187 444L204 418 306 408 340 422 266 422Z"
+  />
+  <g fill="var(--pine)">
+    <use href="#spruce" transform="translate(291 367) scale(2.4)" />
+    <use href="#spruce" transform="translate(356 334) scale(1.32)" />
+    <use href="#spruce" transform="translate(936 348) scale(2.38)" />
+  </g>
+  <!-- A bald eagle banking over the rapids. -->
+  <g transform="translate(614 251) rotate(-12)">
+    <path
+      fill="var(--ink-blue)"
+      d="M-55-7L-102-62-175-83-251-142-206-127-239-163-194-137-209-171-156-127-86-103 12-31 94-56 149-119 273-162 231-127 280-140 230-107 266-111 168-62 143-21 55 2 37 28-31 16Z"
+    />
+    <path fill="var(--mid)" d="M-16-17L-98-76-162-98-109-71-51-9ZM47-19L129-47 159-96 181-103 145-37 77-7Z" />
+    <path fill="var(--light)" d="M-42 8L-102 29-79 54-5 18ZM17-19Q47-40 66-12L50 10 21 11 31-2 13 4Z" />
+    <path fill="var(--amber)" d="M55-13Q86-9 75 6L52 1Z" />
+    <circle cx="50" cy="-12" r="3" fill="var(--ink-blue)" />
+  </g>
+  <path fill="var(--pine)" d="M0 548L233 482 383 571 440 650H0ZM667 650L804 551 1000 503V650Z" />
+</Landscape>

@@ -170,7 +170,7 @@ const widths: Record<string, number> = {
     font-size: 13px;
   }
   .lake {
-    fill: #7696a5;
+    fill: #30647b;
     font:
       italic 16px Georgia,
       serif;
@@ -197,14 +197,18 @@ const widths: Record<string, number> = {
     opacity: 1;
     outline: none;
   }
+  a:focus-visible path {
+    stroke: var(--color-navy);
+    stroke-width: 4;
+  }
   a:is(:hover, :focus-visible, .highlight) path {
-    fill: #ad2b3f;
+    fill: var(--color-red);
   }
   a:is(:hover, :focus-visible, .highlight):not(.coast) text {
     fill: white;
   }
   .coast:is(:hover, :focus-visible, .highlight) text {
-    fill: #ad2b3f;
+    fill: var(--color-red);
   }
   .controls:not([hidden]) {
     position: absolute;

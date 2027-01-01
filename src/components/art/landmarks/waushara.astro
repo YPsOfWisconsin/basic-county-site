@@ -1,0 +1,38 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+import Water from '../Water.astro';
+---
+
+<Landscape sun={[535, 223, 160]} palette="autumn" birds={[420, 141, 0.91]}>
+  <Woodland y={370} rise={34} fall />
+  <Water y={374} reflection={674} />
+  <path fill="var(--pine)" d="M0 327L372 357 413 403 291 461 0 491ZM826 335L1000 327V512L869 439 807 422Z" />
+  <path fill="var(--stone)" d="M312 365L425 377V445L317 466ZM778 372L891 355 914 438 788 421Z" />
+  <path fill="var(--mid)" d="M344 395L423 375 443 439 390 457ZM776 378L880 359 888 417 775 398Z" />
+  <path fill="var(--ink-blue)" d="M267 311L616 201 904 228 933 371 388 420 269 404Z" />
+  <path fill="var(--stone)" d="M254 257L377 151 514 269V400L251 427ZM509 262L897 207V384L509 401Z" />
+  <path fill="var(--ink-blue)" d="M304 413V281L377 211 463 280V415ZM518 268L886 227V314L516 347Z" />
+  <path fill="var(--field)" d="M324 392V316L387 261 441 310V393Z" />
+  <path fill="var(--mid)" d="M323 391L378 322 428 365 455 354V409L298 408Z" />
+  <path fill="var(--rust)" d="M351 168L751 118 926 215 500 278Z" />
+  <path fill="var(--mid)" d="M223 255L372 129 746 114 934 198 488 242 368 155 231 276Z" />
+  <path fill="var(--light)" d="M214 268L371 131 507 246 932 200 935 215 499 264 371 152 228 278Z" />
+  <g fill="none" stroke="var(--amber)" stroke-width="9">
+    {[0, 1, 2, 3, 4, 5].map((i) => (
+      <path transform={'translate(' + (514 + i * 61) + ' ' + (269 - i * 6) + ')'} d="M0 75V0L61 70V-6L0 75" />
+    ))}
+    <path d="M290 413V278L375 195 473 278V410" />
+  </g>
+  <path fill="url(#boards)" d="M493 346L888 310V380L493 401Z" />
+  <path
+    fill="var(--stone)"
+    opacity=".73"
+    d="M467 407L768 390 760 435 462 442 697 456 477 460 660 476 739 462 632 498 505 484Z"
+  />
+  <path fill="var(--field)" d="M0 395L301 389 339 416 224 488 0 545ZM823 422L1000 390V567L899 516Z" />
+  <path fill="var(--amber)" d="M0 530L344 388 426 378 245 531 230 650H0Z" />
+  <use href="#oak" fill="var(--rust)" transform="translate(931 488) scale(2.68)" />
+  <use href="#oak" fill="var(--amber)" transform="translate(267 430) scale(1.6)" />
+  <path fill="var(--ink-blue)" d="M1000 431L887 456 775 547 509 633 429 650H1000ZM0 417L252 467 346 647H0Z" />
+</Landscape>

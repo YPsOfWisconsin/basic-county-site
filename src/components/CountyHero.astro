@@ -1,0 +1,59 @@
+---
+import { siteFor } from '../config/routes';
+import centers from '../data/county-centers.json';
+import landmarks from '../data/landmarks.json';
+import type { AstroComponentFactory } from '@astrojs/runtime/types';
+import daylight from '../scripts/daylight.js?url';
+import Arrow from './Arrow.astro';
+import '../styles/landscape.css';
+
+const site = siteFor(Astro.params.county);
+const name = site.countyName.replace(/ County$/, '');
+const longest = Math.max(...name.split(' ').map((word) => word.length));
+// Resolve at build time so each page only ships its own illustration.
+const scenes = import.meta.glob<{ default: AstroComponentFactory } | undefined>('./art/landmarks/*.astro', {
+  eager: true,
+});
+const Drawing = scenes[`./art/landmarks/${site.slug}.astro`]?.default;
+const landmark: { label: string; area: string; point?: number[] } | undefined = Object.hasOwn(
+  landmarks,
+  site.slug,
+)
+  ? landmarks[site.slug as keyof typeof landmarks]
+  : undefined;
+const point = landmark?.point ?? centers[site.slug as keyof typeof centers];
+---
+
+{point && <script is:inline src={daylight} data-latitude={point[0]} data-longitude={point[1]}></script>}
+<section
+  class:list={['hero', { 'long-name': longest > 7, 'extra-long-name': longest > 10, countryside: !Drawing }]}
+>
+  {Drawing ? <Drawing /> : <img class="scene-art" src="/images/countryside.svg" alt="" />}
+  <div class="container hero-inner">
+    <div class="eyebrow" aria-hidden="true">
+      Republican Party of
+    </div>
+    <h1 aria-label={site.partyName}>
+      <span>
+        {name}
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path fill="currentColor" d="M50 1L63 35H99L70 58L81 95L50 73L19 95L30 58L1 35H37Z" />
+        </svg>
+      </span>
+      County
+    </h1>
+    <div class="hero-links">
+      <a class="button" href={site.base + '/events/'}>
+        View events <Arrow />
+      </a>
+      <a class="text-link" href={site.base + '/about/'}>
+        About us <Arrow />
+      </a>
+    </div>
+  </div>
+  {landmark && Drawing && (
+    <span class="landmark-label">
+      {landmark.label} &nbsp; / &nbsp; {landmark.area}
+    </span>
+  )}
+</section>

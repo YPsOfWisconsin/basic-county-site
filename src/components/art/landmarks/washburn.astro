@@ -1,0 +1,48 @@
+---
+import Landscape from '../Landscape.astro';
+import Woodland from '../Woodland.astro';
+import Water from '../Water.astro';
+---
+
+<Landscape sun={[516, 229, 165]} palette="north" birds={[586, 122, 0.82]}>
+  <Woodland y={365} />
+  <Water y={349} reflection={523} />
+  <path
+    fill="var(--pine)"
+    d="M0 298L194 310 425 367 309 387 488 399 336 422 0 390ZM649 345L774 309 1000 222V433L876 408 677 399 764 385 926 370Z"
+  />
+  <path
+    fill="var(--field)"
+    d="M0 382L481 398 371 407 393 399ZM715 355L999 320 854 348ZM755 378L989 393 926 394Z"
+  />
+  <g fill="var(--pine)">
+    <use href="#spruce" transform="translate(307 371) scale(1.75)" />
+    <use href="#spruce" transform="translate(807 355) scale(2.25)" />
+    <use href="#spruce" transform="translate(939 383) scale(3.3)" />
+    <use href="#spruce" transform="translate(900 353) scale(2.13)" />
+  </g>
+  <g opacity=".49" fill="var(--mid)">
+    <path d="M740 367L812 555 876 382 935 615 1000 461V347ZM222 378L308 512 384 385Z" />
+  </g>
+  <path fill="var(--foam)" d="M665 410L981 428 720 420ZM204 450L394 427 275 449ZM715 460L926 462 804 474Z" />
+  <!-- Silhouette of a tandem canoe at the bend. -->
+  <g transform="translate(572 486)">
+    <path
+      fill="var(--ink-blue)"
+      d="M-130-2L-120-54-106-71-86-64-65-44-28-47-21-32-68-31-86-43-86-6ZM58-4L64-61 76-80 95-78 137-54 153-55 154-42 128-37 96-52 102-6Z"
+    />
+    <circle cx="-102" cy="-83" r="17" fill="var(--ink-blue)" />
+    <circle cx="85" cy="-93" r="16" fill="var(--ink-blue)" />
+    <path
+      fill="var(--amber)"
+      d="M-126-85Q-116-109-94-101L-88-91-71-87ZM67-99L76-112 100-109 106-100 118-97Z"
+    />
+    <path fill="#c43b2a" d="M-245-50Q-153-9 109-28Q208-32 255-66Q238-1 158 13L-182 17Q-241 3-245-50Z" />
+    <path fill="var(--ink-blue)" d="M-239-23Q-102 5 242-34L218-4 169 13-192 20Z" />
+    <path stroke="var(--amber)" stroke-width="6" d="M-68-74L-14 32M168-94L99 25" />
+    <path fill="var(--stone)" d="M-33 4L-12 1 8 34-19 36ZM99 5L126 8 115 30 81 32Z" />
+  </g>
+  <path fill="var(--light)" d="M161 516L765 502 629 522 464 516 391 528ZM639 530L957 504 738 532Z" />
+  <path fill="var(--rust)" d="M415 539L773 533 594 550Z" />
+  <path fill="var(--ink-blue)" d="M0 460L408 545 279 550 642 650H0ZM1000 444L888 563 806 560 960 518Z" />
+</Landscape>

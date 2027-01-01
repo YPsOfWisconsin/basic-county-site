@@ -1,0 +1,70 @@
+<!-- The pavilion and skyline are separate layers of the lake view. -->
+<defs>
+  <pattern id="offices" width="13" height="14" patternUnits="userSpaceOnUse">
+    <path fill="var(--light)" opacity=".47" d="M2 2h6v7H2Z" />
+  </pattern>
+  <pattern id="bank-grid" width="8" height="7" patternUnits="userSpaceOnUse">
+    <path d="M0 7V0H8" fill="none" stroke="var(--light)" stroke-width="2.8" />
+  </pattern>
+  <pattern id="lit-offices" width="64" height="49" patternUnits="userSpaceOnUse">
+    <path
+      fill="var(--light)"
+      d="M1 1h6v5H1ZM9 1h6v5H9ZM41 15h6v5h-6ZM25 29h14v5H25ZM57 36h6v5h-6ZM9 43h6v5H9Z"
+    />
+  </pattern>
+  <linearGradient id="mutual-glass">
+    <stop stop-color="var(--water)" />
+    <stop offset=".34" stop-color="var(--mid)" />
+    <stop offset=".84" stop-color="var(--shade)" />
+    <stop offset="1" stop-color="var(--light)" />
+  </linearGradient>
+  <pattern id="mutual-floors" width="125" height="10" patternUnits="userSpaceOnUse">
+    <path d="M0 10Q37 -5 119 0" fill="none" stroke="var(--light)" opacity=".45" stroke-width="2.3" />
+  </pattern>
+</defs>
+<path
+  fill="var(--mid)"
+  opacity=".44"
+  d="M90 449V366H150V314H204V362H312V275H351V292H382V355H425V314H486V285H534V331H702V320H749V257H812V340H893V317H1000V453Z"
+/>
+<!-- U.S. Bank Center, with its pale steel grid and diagonal belt trusses. -->
+<g transform="translate(215 95)" opacity=".94">
+  <path fill="var(--mid)" d="M0 0H80L101 10V283H0Z" />
+  <path fill="var(--shade)" d="M80 0L101 10V275H80Z" />
+  <path fill="var(--mid)" opacity=".65" d="M84 7L98 13V266H84Z" />
+  <path fill="url(#bank-grid)" d="M0 14H80V276H0Z" />
+  <path fill="url(#lit-offices)" opacity="var(--beam)" d="M0 14H80V276H0Z" />
+  <path fill="var(--mid)" d="M0 175H80V189H0Z" />
+  <g stroke="var(--light)" fill="none" stroke-width="2.6">
+    <path d="M0 275V0H80V276M0 14H80M0 175H80M0 189H80" />
+    <path d="M0 14L10 0 20 14V0M60 0V14L70 0 80 14M0 189L10 175 20 189 30 175 40 189 50 175 60 189 70 175 80 189" />
+  </g>
+  <path fill="var(--shade)" d="M21 1H59V13H21Z" />
+  <path fill="var(--light)" d="M79 1L102 10V14L79 5ZM80 175L102 178V181L80 178Z" />
+</g>
+<!-- Northwestern Mutual's curved glass face. -->
+<g transform="translate(361 54)">
+  <path fill="var(--mid)" d="M0 53Q41 23 118 0V330H0Z" />
+  <path fill="url(#mutual-glass)" d="M0 41Q43 11 108 0V327H0Z" />
+  <path fill="url(#mutual-floors)" d="M0 45Q43 15 106 4V327H0Z" />
+  <path d="M0 41Q43 11 108 0V314" fill="none" stroke="var(--light)" stroke-width="3" />
+  <path fill="var(--light)" opacity=".34" d="M67 14L85 9 55 302H31ZM95 4L100 3 93 197H84Z" />
+  <path fill="var(--mid)" d="M6 55L27 42V326H6Z" />
+  <path stroke="var(--shade)" d="M9 54V298M16 50V298M23 46V298" stroke-width="2" />
+</g>
+<path
+  fill="var(--mid)"
+  d="M123 447V383H162V321H238V352H267V292H316V311H347V269H377V329H429V415H730V339H765V300H814V278H831L847 249 862 278H879V318H922V223H978V345H1000V454Z"
+/>
+<path
+  fill="url(#offices)"
+  d="M164 325H238V392H164ZM271 300H309V370H271ZM349 273H376V370H349ZM767 309H811V396H767ZM817 283H875V390H817ZM929 236H974V379H929Z"
+/>
+<path
+  fill="var(--shade)"
+  d="M165 321H238V325H165ZM317 290L332 300V370H317ZM828 278L847 249 852 279ZM923 223L950 207 977 223ZM958 228H978V361H958Z"
+/>
+<path
+  fill="var(--forest)"
+  d="M63 445L154 411 178 369 188 385 216 366 249 386 257 364 282 364 314 384 325 361 348 352 372 368 399 363 417 385 873 366 909 343 930 355 957 337 990 351 1000 337V454H63Z"
+/>
