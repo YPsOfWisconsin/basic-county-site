@@ -1,0 +1,21 @@
+---
+import EventRow from './EventRow.astro';
+
+const samples = [
+  { title: 'County meeting', time: '6:00 PM CT', days: 7 },
+  { title: 'Community clean-up', time: '9:00 AM CT', days: 16 },
+];
+---
+
+<div class="event-list">
+  {samples.map(({ title, time, days }) => (
+    <EventRow
+      sample
+      date={new Date(Date.now() + days * 86400000)}
+      title={title}
+      range={time}
+      location="Sample event"
+      description="This example shows how meeting details will appear when the county connects its calendar."
+    />
+  ))}
+</div>

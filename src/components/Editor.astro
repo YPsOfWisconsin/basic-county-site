@@ -1,6 +1,7 @@
 ---
 import { defaultFields } from '../admin/defaults';
 import { siteFor } from '../config/routes';
+import { deployPreview } from '../config/preview';
 import '../styles/theme.css';
 import stylesheet from '../admin/editor.css?url';
 
@@ -57,9 +58,9 @@ const sections = [
       </div>
     </header>
     <main>
-      <h1>Website editor</h1>
+      <h1>{deployPreview ? 'Website editor demo' : 'Website editor'}</h1>
       <p id="message" role="status">
-        Checking editor access…
+        {deployPreview ? 'Loading sample content…' : 'Checking editor access…'}
       </p>
       <div hidden id="login"></div>
       <button hidden id="enter-preview">
@@ -72,9 +73,11 @@ const sections = [
               {name}
             </button>
           ))}
-          <a href="https://calendar.google.com/calendar/" target="_blank" rel="noopener">
-            Google Calendar ↗
-          </a>
+          {!deployPreview && (
+            <a href="https://calendar.google.com/calendar/" target="_blank" rel="noopener">
+              Google Calendar ↗
+            </a>
+          )}
         </nav>
         <article>
           <fieldset>

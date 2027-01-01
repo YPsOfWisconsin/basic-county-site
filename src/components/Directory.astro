@@ -3,13 +3,14 @@ import StateMark from './StateMark.astro';
 import CountyMap from './CountyMap.astro';
 import { directory } from '../config/directory.mjs';
 import { sites } from '../config/routes';
+import { deployPreview } from '../config/preview';
 import '../styles/theme.css';
 import stylesheet from '../styles/global.css?url';
 interface Props {
   admin?: boolean;
 }
 const { admin = false } = Astro.props;
-const showLogin = import.meta.env.DEV || Boolean(import.meta.env.PUBLIC_GOOGLE_CLIENT_ID?.trim());
+const showLogin = deployPreview || import.meta.env.DEV || Boolean(import.meta.env.PUBLIC_GOOGLE_CLIENT_ID?.trim());
 const counties = directory(sites, admin);
 const samples = sites.every((site) => site.preview);
 ---
@@ -22,7 +23,7 @@ const samples = sites.every((site) => site.preview);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{admin ? 'County editors' : 'Wisconsin county directory'}</title>
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    {(samples || admin) && <meta name="robots" content="noindex" />}
+    {(deployPreview || samples || admin) && <meta name="robots" content="noindex" />}
   </head>
   <body class="directory-page">
     <header class="container">
@@ -32,7 +33,7 @@ const samples = sites.every((site) => site.preview);
       </div>
       <div class="tools">
         {admin ? <a href="/">← County directory</a> : <span>County directory</span>}
-        {!admin && showLogin && <a href="/admin/">Admin login</a>}
+        {!admin && showLogin && <a href="/admin/">{deployPreview ? 'Try editor' : 'Admin login'}</a>}
       </div>
     </header>
     <main>
@@ -42,7 +43,9 @@ const samples = sites.every((site) => site.preview);
           <h1>{admin ? 'County editors' : 'Find your county'}</h1>
           <p>
             {admin
-              ? 'Choose your county to sign in and edit its website.'
+              ? deployPreview
+                ? 'Choose a county to try the editor. Changes stay in this browser.'
+                : 'Choose your county to sign in and edit its website.'
               : 'Select a county on the map or search by name.'}
           </p>
         </div>

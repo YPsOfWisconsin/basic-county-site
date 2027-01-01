@@ -1,4 +1,7 @@
-import { configured, clientId, endpoint, demo, type Fields, localPage, saveLocal, type Page } from './content';
+import {
+  configured, clientId, endpoint, demo, localPage, resetLocal, saveLocal, type Fields, type Page,
+} from './content';
+import { deployPreview } from '../config/preview';
 
 const fields: Fields = JSON.parse(document.documentElement.dataset.defaults!);
 const el = (id: string) => document.getElementById(id)!;
@@ -137,9 +140,15 @@ form.onsubmit = async (event) => {
       revision = (await result.json()).revision;
     }
     saved = { ...values, revision };
-    restore(demo ? 'Saved in this browser' : import.meta.env.DEV ? 'Saved to test server' : 'Published');
+    restore(
+      demo
+        ? 'Saved in this browser. Select View website to see your changes.'
+        : import.meta.env.DEV ? 'Saved to test server' : 'Published',
+    );
   } catch {
-    status('Could not save. Check your connection and access. Copy edits before reloading.');
+    status(demo
+      ? 'Could not save. Check browser storage or reload to see newer changes. Copy your edits first.'
+      : 'Could not save. Check your connection and access. Copy edits before reloading.');
   }
 };
 
@@ -194,21 +203,42 @@ type GoogleIdentity = {
   renderButton(element: HTMLElement, options: { theme: string; size: string }): void;
 };
 
-if (demo) {
+function openPreview() {
+  try {
+    saved = localPage() ?? { ...fields, revision: 0 };
+  } catch {
+    message.textContent = 'Allow site storage in this browser and reload to try the demo.';
+    return;
+  }
+  button('enter-preview').hidden = true;
+  exit.hidden = false;
+  exit.textContent = deployPreview ? 'Reset demo' : 'Exit preview';
+  if (deployPreview) {
+    exit.onclick = () => {
+      if (!confirm('Reset this county to the original sample content in this browser?')) return;
+      try {
+        resetLocal();
+        saved = { ...fields, revision: 0 };
+        restore('Demo reset');
+      } catch {
+        status('Unable to reset. Check browser storage.');
+      }
+    };
+  }
+  message.textContent = 'Try editing the sample content. Changes stay in this browser and are never published.';
+  button('save').textContent = 'Save preview';
+  restore('No changes');
+  form.hidden = false;
+}
+
+if (deployPreview) {
+  openPreview();
+} else if (demo) {
   message.textContent =
     'Google sign-in needs a client ID. You can try the editor locally without publishing changes.';
   const preview = button('enter-preview');
   preview.hidden = false;
-  preview.onclick = () => {
-    saved = localPage() ?? { ...fields, revision: 0 };
-    preview.hidden = true;
-    exit.textContent = 'Exit preview';
-    exit.hidden = false;
-    message.textContent = 'Local preview · Changes stay in this browser.';
-    button('save').textContent = 'Save preview';
-    restore('No changes');
-    form.hidden = false;
-  };
+  preview.onclick = openPreview;
 } else if (!configured) {
   message.textContent = 'Editing is unavailable until the site administrator finishes setup.';
 } else {

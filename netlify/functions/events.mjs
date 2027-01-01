@@ -51,6 +51,7 @@ export function countyEvents(url, env, request = fetch) {
   return calendarResponse({ ...env, PUBLIC_GOOGLE_CALENDAR_ID: id }, request);
 }
 
-export default async function handler(request) {
+export default async function handler(request, context) {
+  if (context?.deploy?.context === 'deploy-preview') return new Response(null, { status: 404 });
   return countyEvents(request.url, process.env);
 }

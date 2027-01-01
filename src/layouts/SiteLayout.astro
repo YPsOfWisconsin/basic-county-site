@@ -4,12 +4,13 @@ import Arrow from '../components/Arrow.astro';
 import websites from '../config/county-websites.json';
 import CountyContact from '../components/CountyContact.astro';
 import { siteFor } from '../config/routes';
+import { deployPreview } from '../config/preview';
 import '../styles/theme.css';
 import '../styles/global.css';
 
 const site = siteFor(Astro.params.county);
 const clientId = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID?.trim();
-const showEditor = (clientId && site.slug) || (import.meta.env.DEV && !clientId);
+const showEditor = deployPreview || (clientId && site.slug) || (import.meta.env.DEV && !clientId);
 const external = site.preview && websites[site.slug as keyof typeof websites];
 const initials = site.countyName
   .replace(/ County$/, '')
@@ -43,7 +44,7 @@ const navItems = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {site.preview && <meta name="robots" content="noindex" />}
+    {(deployPreview || site.preview) && <meta name="robots" content="noindex" />}
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -63,7 +64,9 @@ const navItems = [
       <div class="county-bar">
         <div class="container">
           <a href="/">← All counties</a>
-          {site.preview && (
+          {deployPreview ? (
+            <span>Demo · <a href={site.base + '/admin/'}>Try editor →</a></span>
+          ) : site.preview && (
             <span>
               Local preview
               {external ? (
@@ -159,7 +162,8 @@ const navItems = [
         </div>
         <div class="footer-links" aria-label="Footer links">
           {site.base && <a href="/">All counties</a>}
-          {showEditor && <a href={site.base + '/admin/'}>Admin login</a>}
+          {deployPreview && external && <a href={external}>County website ↗</a>}
+          {showEditor && <a href={site.base + '/admin/'}>{deployPreview ? 'Try editor' : 'Admin login'}</a>}
           <a href={site.base + '/privacy'}>Privacy</a>
           {site.socialLinks.map((social) => (
             <a href={social.url} rel="noreferrer">

@@ -52,7 +52,11 @@ Public pages have static HTML defaults. The optional Calendar and editor integra
 
 ## One deployment for several counties
 
-Single-county mode is the default. To try the directory, set `PUBLIC_MULTI_COUNTY=true` in `.env.development.local` and restart Astro. In Netlify set it for **both builds and functions**. Before deployment, remove any sample rows in [counties.json](src/config/counties.json) that are not participating. Set a verified public contact address and remove `preview` for each live county.
+Netlify Deploy Previews enable the map and a browser-only editor via [netlify.toml](netlify.toml). Choose **Try editor** on the map or a county page, then **Save preview** and **View website**. **Reset demo** clears the selected county's edits in this browser. Use sample data only, especially on shared devices.
+
+Keep `PUBLIC_DEPLOY_PREVIEW` scoped to Deploy Previews and keep credentials out of that context. These builds skip Google sign-in, use sample events where no county Markdown events exist, and never publish edits. Both Netlify Functions reject Deploy Preview requests. Production and branch deploys keep their existing settings.
+
+Local development and production default to single-county mode. To try the directory locally, set `PUBLIC_MULTI_COUNTY=true` in `.env.development.local` and restart Astro. For a live multi-county deployment, set it for **both builds and functions** in Netlify. Before launch, remove any sample rows in [counties.json](src/config/counties.json) that are not participating. Set a verified public contact address and remove `preview` for each live county.
 
 Each live row needs only a stable URL slug, a display name without “County” and a public contact address.
 

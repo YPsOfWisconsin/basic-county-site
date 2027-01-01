@@ -1,5 +1,6 @@
 ---
 interface Props {
+  sample?: boolean;
   date?: Date;
   range?: string;
   location?: string;
@@ -36,13 +37,15 @@ const { date, range, location, description, title, href, google, ics } = Astro.p
   </summary>
   <div class="event-body">
     <p class="details">{description}</p>
-    <div class="event-links">
-      <a href={google} target="_blank" rel="noreferrer">
-        Add to Google Calendar
-      </a>
-      <a href={ics} download="event.ics">
-        Download .ics
-      </a>
-    </div>
+    {!Astro.props.sample && (
+      <div class="event-links">
+        <a href={google} target="_blank" rel="noreferrer">
+          Add to Google Calendar
+        </a>
+        <a href={ics} download="event.ics">
+          Download .ics
+        </a>
+      </div>
+    )}
   </div>
 </details>

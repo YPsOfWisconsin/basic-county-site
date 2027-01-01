@@ -1,5 +1,6 @@
 import { site as defaults } from './site';
 import { calendarFor, registry } from './registry.mjs';
+import { deployPreview } from './preview';
 
 type County = {
   slug: string;
@@ -29,7 +30,7 @@ export const sites = multi
       donationUrl: c.donationUrl || '',
       membershipUrl: c.membershipUrl || '',
       socialLinks: c.socialLinks || [],
-      calendar: calendarFor(import.meta.env, c.slug),
+      calendar: deployPreview ? undefined : calendarFor(import.meta.env, c.slug),
     }))
   : [
       {

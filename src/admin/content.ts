@@ -1,17 +1,23 @@
 import type { defaultFields } from './defaults';
+import { deployPreview } from '../config/preview';
 
 export type Fields = ReturnType<typeof defaultFields>;
 export type Page = Fields & { revision: number };
 const county = document.documentElement.dataset.county || '';
-export const clientId = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID?.trim() || '';
+export const clientId = deployPreview ? '' : import.meta.env.PUBLIC_GOOGLE_CLIENT_ID?.trim() || '';
 export const configured = Boolean(clientId && county);
-export const demo = import.meta.env.DEV && !clientId;
+export const demo = deployPreview || (import.meta.env.DEV && !clientId);
 export const endpoint = '/.netlify/functions/county?county=' + encodeURIComponent(county);
 const localKey = 'county-preview:' + (county || 'single');
 
 export function localPage(): Page | null {
   if (!demo) throw Error('Local preview disabled');
   return JSON.parse(localStorage.getItem(localKey) || 'null');
+}
+
+export function resetLocal() {
+  if (!demo) throw Error('Local preview disabled');
+  localStorage.removeItem(localKey);
 }
 
 export function saveLocal(page: Page) {
