@@ -6,13 +6,12 @@ import Arrow from '../components/Arrow.astro';
 import websites from '../config/county-websites.json';
 import CountyContact from '../components/CountyContact.astro';
 import { siteFor } from '../config/routes';
-import { deployPreview } from '../config/preview';
+import { compareMembership, deployPreview, googleClientId, showDemo } from '../config/preview';
 import '../styles/theme.css';
 import '../styles/global.css';
 
 const site = siteFor(Astro.params.county);
-const clientId = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID?.trim();
-const showEditor = deployPreview || (clientId && site.slug) || (import.meta.env.DEV && !clientId);
+const showEditor = showDemo || (googleClientId && site.slug) || (import.meta.env.DEV && !googleClientId);
 const external = site.preview && websites[site.slug as keyof typeof websites];
 const initials = site.countyName
   .replace(/ County$/, '')
@@ -67,8 +66,8 @@ const navItems = [
       <div class="county-bar">
         <div class="container">
           <a href="/">← All counties</a>
-          {deployPreview && home && <MembershipPreview />}
-          {deployPreview ? (
+          {compareMembership && home && <MembershipPreview />}
+          {showDemo ? (
             <span>Demo · <a href={site.base + '/admin/'}>Try editor →</a></span>
           ) : site.preview && (
             <span>
@@ -167,8 +166,8 @@ const navItems = [
         </div>
         <div class="footer-links" aria-label="Footer links">
           {site.base && <a href="/">All counties</a>}
-          {deployPreview && external && <a href={external}>County website ↗</a>}
-          {showEditor && <a href={site.base + '/admin/'}>{deployPreview ? 'Try editor' : 'Admin login'}</a>}
+          {showDemo && external && <a href={external}>County website ↗</a>}
+          {showEditor && <a href={site.base + '/admin/'}>{showDemo ? 'Try editor' : 'Admin login'}</a>}
           <a href={site.base + '/privacy'}>Privacy</a>
           {site.socialLinks.map((social) => (
             <a href={social.url} rel="noreferrer">

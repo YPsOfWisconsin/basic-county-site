@@ -1,7 +1,7 @@
 ---
 import { eventsFor } from '../../../utils/countyContent';
 import { countyPaths, siteFor } from '../../../config/routes';
-import { deployPreview } from '../../../config/preview';
+import { showDemo } from '../../../config/preview';
 import SampleEvents from '../../../components/SampleEvents.astro';
 import GoogleEvents from '../../../components/GoogleEvents.astro';
 import EventCard from '../../../components/EventCard.astro';
@@ -27,7 +27,7 @@ const events = await eventsFor(site);
         <div class="event-list">
           {events.map((event) => <EventCard event={event} />)}
         </div>
-      ) : deployPreview ? (
+      ) : showDemo ? (
         <SampleEvents />
       ) : (
         <p class="empty-state">No upcoming events are listed yet. <a href={site.base + '/contact'}>Contact us</a> to ask about the next public meeting.</p>

@@ -54,7 +54,9 @@ Public pages have static HTML defaults. The optional Calendar and editor integra
 
 Netlify Deploy Previews enable the map and a browser-only editor via [netlify.toml](netlify.toml). Choose **Try editor** on the map or a county page, then **Save preview** and **View website**. **Reset demo** clears the selected county's edits in this browser. Use sample data only, especially on shared devices.
 
-Keep `PUBLIC_DEPLOY_PREVIEW` scoped to Deploy Previews and keep credentials out of that context. These builds skip Google sign-in, use sample events where no county Markdown events exist, and never publish edits. Both Netlify Functions reject Deploy Preview requests. Production and branch deploys keep their existing settings.
+Keep `PUBLIC_DEPLOY_PREVIEW` scoped to Deploy Previews and keep credentials out of that context. These builds skip Google sign-in and live checkouts and never publish edits. Both Netlify Functions reject Deploy Preview requests.
+
+On the membership button PR, the Deploy Preview sets `PUBLIC_COMPARE_MEMBERSHIP=true`. It shows **A · Standard** and **B · Bold** on county homepages in place of the editor demo and sample events. Open `/racine/?join=a` or `/racine/?join=b` to share a design. Both buttons go to the same place. Production always uses A and ignores the comparison parameter.
 
 The Wisconsin directory is the default for local development, production and both Netlify Functions. To run the single-county starter, set `PUBLIC_MULTI_COUNTY=false` for **both builds and functions** and rebuild. An existing `false` setting overrides the new default. For each county ready to go live, set a verified public contact address in [counties.json](src/config/counties.json) and remove its `preview` flag.
 

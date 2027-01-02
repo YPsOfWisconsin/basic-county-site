@@ -1,7 +1,7 @@
 import {
   configured, clientId, endpoint, demo, localPage, resetLocal, saveLocal, type Fields, type Page,
 } from './content';
-import { deployPreview } from '../config/preview';
+import { showDemo } from '../config/preview';
 
 const fields: Fields = JSON.parse(document.documentElement.dataset.defaults!);
 const el = (id: string) => document.getElementById(id)!;
@@ -212,8 +212,8 @@ function openPreview() {
   }
   button('enter-preview').hidden = true;
   exit.hidden = false;
-  exit.textContent = deployPreview ? 'Reset demo' : 'Exit preview';
-  if (deployPreview) {
+  exit.textContent = showDemo ? 'Reset demo' : 'Exit preview';
+  if (showDemo) {
     exit.onclick = () => {
       if (!confirm('Reset this county to the original sample content in this browser?')) return;
       try {
@@ -231,7 +231,7 @@ function openPreview() {
   form.hidden = false;
 }
 
-if (deployPreview) {
+if (showDemo) {
   openPreview();
 } else if (demo) {
   message.textContent =

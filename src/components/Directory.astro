@@ -3,14 +3,14 @@ import StateMark from './StateMark.astro';
 import CountyMap from './CountyMap.astro';
 import { directory } from '../config/directory.mjs';
 import { sites } from '../config/routes';
-import { deployPreview } from '../config/preview';
+import { deployPreview, googleClientId, showDemo } from '../config/preview';
 import '../styles/theme.css';
 import stylesheet from '../styles/global.css?url';
 interface Props {
   admin?: boolean;
 }
 const { admin = false } = Astro.props;
-const showLogin = deployPreview || import.meta.env.DEV || Boolean(import.meta.env.PUBLIC_GOOGLE_CLIENT_ID?.trim());
+const showLogin = showDemo || import.meta.env.DEV || Boolean(googleClientId);
 const counties = directory(sites, admin);
 const samples = sites.every((site) => site.preview);
 ---
@@ -33,7 +33,7 @@ const samples = sites.every((site) => site.preview);
       </div>
       <div class="tools">
         {admin ? <a href="/">← County directory</a> : <span>County directory</span>}
-        {!admin && showLogin && <a href="/admin/">{deployPreview ? 'Try editor' : 'Admin login'}</a>}
+        {!admin && showLogin && <a href="/admin/">{showDemo ? 'Try editor' : 'Admin login'}</a>}
       </div>
     </header>
     <main>
@@ -43,7 +43,7 @@ const samples = sites.every((site) => site.preview);
           <h1>{admin ? 'County editors' : 'Find your county'}</h1>
           <p>
             {admin
-              ? deployPreview
+              ? showDemo
                 ? 'Choose a county to try the editor. Changes stay in this browser.'
                 : 'Choose your county to sign in and edit its website.'
               : 'Select a county on the map or search by name.'}

@@ -2,7 +2,7 @@
 import { defaultFields } from '../admin/defaults';
 import { eventsFor, newsFor } from '../utils/countyContent';
 import { siteFor } from '../config/routes';
-import { deployPreview } from '../config/preview';
+import { showDemo } from '../config/preview';
 import SampleEvents from './SampleEvents.astro';
 import GoogleEvents from '../components/GoogleEvents.astro';
 import EventCard from '../components/EventCard.astro';
@@ -21,7 +21,7 @@ const news = (await newsFor(site)).slice(0, 2);
 <SiteLayout title={site.partyName} home>
   <CountyHero />
 
-  {(deployPreview || calendar || events.length > 0) && (
+  {(showDemo || calendar || events.length > 0) && (
     <section class="section upcoming">
       <div class="container">
         <div class="section-heading">
@@ -30,7 +30,7 @@ const news = (await newsFor(site)).slice(0, 2);
             All events <Arrow />
           </a>
         </div>
-        {deployPreview && !events.length ? (
+        {showDemo && !events.length ? (
           <SampleEvents />
         ) : calendar ? (
           <GoogleEvents calendar={calendar} limit={3} />
