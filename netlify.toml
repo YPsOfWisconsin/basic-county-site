@@ -2,10 +2,10 @@
   command = "npm run build"
   publish = "dist"
 
-# Add the A/B control to this PR only. All previews keep the editor demo and sample events.
+# Keep the A/B control on the membership PR and its experimental follow-up.
 [context.deploy-preview]
   command = """
-    if [ "$HEAD" = "feature/join-renew-membership" ]; then
+    if [ "$HEAD" = "feature/join-renew-membership" ] || [ "$HEAD" = "experiment/statewide-showcase" ]; then
       export PUBLIC_COMPARE_MEMBERSHIP=true
     fi
     npm run build
