@@ -1,5 +1,6 @@
 ---
 import MembershipLink from '../components/MembershipLink.astro';
+import MembershipPreview from '../components/MembershipPreview.astro';
 import StateMark from '../components/StateMark.astro';
 import Arrow from '../components/Arrow.astro';
 import websites from '../config/county-websites.json';
@@ -66,6 +67,7 @@ const navItems = [
       <div class="county-bar">
         <div class="container">
           <a href="/">← All counties</a>
+          {deployPreview && home && <MembershipPreview />}
           {deployPreview ? (
             <span>Demo · <a href={site.base + '/admin/'}>Try editor →</a></span>
           ) : site.preview && (
