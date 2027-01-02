@@ -121,7 +121,7 @@ The homepage and news list show posts published within the past year. Older post
 
 The homepage shows three events and the Events page lists the next 365 days. Recurring meetings are expanded and times display in US Central time. Pages poll every five minutes while visible and on tab return. Successful responses can be cached for five minutes. Edits need no build. If the service fails, the list shows a warning and a public calendar link. There is no separate calendar grid.
 
-With no calendar ID, the original Markdown events and detail pages remain enabled. Setting an ID disables those pages and their static downloads. Google events have their own browser-generated downloads.
+With no calendar ID, the original Markdown events and detail pages remain enabled. Setting an ID disables those pages and their static downloads. For Google events, the function looks up the requested ID in the county’s current public events and returns an iCalendar attachment.
 
 ## Add events and calendar links using Markdown
 

@@ -7,5 +7,5 @@ const site = siteFor(Astro.params.county);
 ---
 
 <div class="event-list">
-  {sampleEvents(site).map((event) => <EventRow {...event} />)}
+  {sampleEvents(site).map((event) => <EventRow {...event} ics={site.base + '/events/' + event.slug + '.ics'} />)}
 </div>

@@ -82,7 +82,7 @@ test('the Calendar function resolves only registered counties and ignores client
     request,
   );
   assert.equal(result.status, 200);
-  assert.equal(result.headers.get('Netlify-Vary'), 'query=county');
+  assert.equal(result.headers.get('Netlify-Vary'), 'query=county|download');
   assert.equal(calls, 1);
 });
 

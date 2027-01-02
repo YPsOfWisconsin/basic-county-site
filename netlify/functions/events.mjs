@@ -1,3 +1,4 @@
+import { calendarAttachment, calendarLinks } from '../../src/utils/calendarExport.mjs';
 import { calendarFor } from '../../src/config/registry.mjs';
 import { readPublicCalendar } from '../../server/public-calendar.mjs';
 
@@ -36,10 +37,17 @@ export async function readEvents(env, request = fetch, now = new Date()) {
   throw new Error('Calendar page limit exceeded');
 }
 
-export async function calendarResponse(env, request = fetch) {
+export async function calendarResponse(env, request = fetch, download = null) {
   try {
     const events = await readEvents(env, request);
-    return Response.json(events, { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=300', 'Netlify-Vary': 'query=county' } });
+    if (download !== null) {
+      const event = events.find((item) => item.id === download);
+      if (!event) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+      return calendarAttachment(calendarLinks(event).ics);
+    }
+    return Response.json(events, { headers: {
+      'Cache-Control': 'public, max-age=300, s-maxage=300', 'Netlify-Vary': 'query=county|download',
+    } });
   } catch {
     return Response.json({ error: 'Calendar unavailable' }, {
       status: 503, headers: { 'Cache-Control': 'no-store' },
@@ -49,10 +57,11 @@ export async function calendarResponse(env, request = fetch) {
 
 // Only resolve known slugs. The browser never chooses an upstream calendar ID.
 export function countyEvents(url, env, request = fetch) {
-  const id = calendarFor(env, new URL(url).searchParams.get('county'));
+  const { searchParams } = new URL(url);
+  const id = calendarFor(env, searchParams.get('county'));
   if (!id) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   const key = env.PUBLIC_DEPLOY_PREVIEW === 'true' ? undefined : env.GOOGLE_CALENDAR_API_KEY;
-  return calendarResponse({ PUBLIC_GOOGLE_CALENDAR_ID: id, GOOGLE_CALENDAR_API_KEY: key }, request);
+  return calendarResponse({ PUBLIC_GOOGLE_CALENDAR_ID: id, GOOGLE_CALENDAR_API_KEY: key }, request, searchParams.get('download'));
 }
 
 export default async function handler(request, context) {

@@ -9,7 +9,7 @@ const samples = [
 ];
 
 export function sampleEvents(site: { slug: string; countyName: string }, now = new Date()) {
-  return samples.map(({ title, hour, days }) => {
+  return samples.map(({ title, hour, days }, index) => {
     // Start near local noon on the target day, after any daylight saving change.
     const date = new Date(now);
     date.setUTCDate(date.getUTCDate() + days);
@@ -32,7 +32,7 @@ export function sampleEvents(site: { slug: string; countyName: string }, now = n
     return {
       title, date, timeZone, location, description, google,
       range: timeInChicago.format(date) + ' CT',
-      ics: 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics),
+      slug: `sample-${index + 1}`, ics,
     };
   });
 }

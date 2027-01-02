@@ -8,36 +8,7 @@ export function calendarEndDate(date: Date, endDate?: Date): string {
   return calendarDate(lastDay);
 }
 
-export function escapeCalendarText(value: string): string {
-  return value
-    .replaceAll('\\', '\\\\')
-    .replaceAll('\r\n', '\\n')
-    .replaceAll('\n', '\\n')
-    .replaceAll(',', '\\,')
-    .replaceAll(';', '\\;');
-}
-
-export function foldCalendarLine(line: string): string {
-  const encoder = new TextEncoder();
-  const folded: string[] = [];
-  let segment = '';
-  let byteLength = 0;
-
-  for (const character of line) {
-    const characterLength = encoder.encode(character).length;
-    if (byteLength + characterLength > 75) {
-      folded.push(segment);
-      segment = ` ${character}`;
-      byteLength = 1 + characterLength;
-    } else {
-      segment += character;
-      byteLength += characterLength;
-    }
-  }
-
-  folded.push(segment);
-  return folded.join('\r\n');
-}
+export { escapeCalendarText, foldCalendarLine } from './calendarExport.mjs';
 
 export function upcomingEvents<T extends { data: { date: Date; endDate?: Date } }>(
   events: T[],

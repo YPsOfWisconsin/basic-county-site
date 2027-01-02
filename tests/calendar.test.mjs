@@ -79,8 +79,8 @@ test('sample events export matching Google and iCalendar times across Central da
         assert.equal(google.searchParams.get('action'), 'TEMPLATE');
         assert.equal(google.searchParams.get('text'), title);
         assert.equal(google.searchParams.get('dates'), expected[i]);
-        assert.match(row.ics, /^data:text\/calendar;charset=utf-8,/);
-        const ics = decodeURIComponent(row.ics.split(',')[1]);
+        assert.equal(row.slug, 'sample-' + (i + 1));
+        const ics = row.ics;
         const [start, end] = expected[i].split('/');
         assert.ok(ics.includes('SUMMARY:' + title + '\r\n'));
         assert.ok(ics.includes('DTSTART:' + start + '\r\nDTEND:' + end + '\r\n'));
@@ -127,4 +127,17 @@ test('a failed public calendar is reported as unavailable, never as an empty sch
     assert.equal(result.status, 503);
     assert.equal(result.headers.get('Cache-Control'), 'no-store');
   }
+});
+
+test('a download serves one calendar attachment from a currently listed event', async () => {
+  const request = async () => Response.json({ items: [meeting, day] });
+  const response = await calendarResponse(env, request, 'winter');
+  assert.equal(response.headers.get('Content-Type'), 'text/calendar; charset=utf-8');
+  assert.equal(response.headers.get('Content-Disposition'), 'attachment; filename="event.ics"');
+  const body = await response.text();
+  assert.match(body, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(body, /DTSTART:20270117T000000Z/);
+  assert.match(body, /SUMMARY:Monthly meeting/);
+  assert.doesNotMatch(body, /Open house|private@example/);
+  assert.equal((await calendarResponse(env, request, 'missing')).status, 404);
 });
