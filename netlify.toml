@@ -2,7 +2,15 @@
   command = "npm run build"
   publish = "dist"
 
-# PR reviews use the directory, sample events and a browser-only editor.
+# Keep the A/B control on the membership PR and its experimental follow-up.
+[context.deploy-preview]
+  command = """
+    if [ "$HEAD" = "feature/join-renew-membership" ] || [ "$HEAD" = "experiment/statewide-showcase" ]; then
+      export PUBLIC_COMPARE_MEMBERSHIP=true
+    fi
+    npm run build
+  """
+
 [context.deploy-preview.environment]
   PUBLIC_MULTI_COUNTY = "true"
   PUBLIC_DEPLOY_PREVIEW = "true"

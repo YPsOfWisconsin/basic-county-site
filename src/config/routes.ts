@@ -1,5 +1,5 @@
 import { site as defaults } from './site';
-import { calendarFor, registry } from './registry.mjs';
+import { calendarFor, paymentLinks, registry } from './registry.mjs';
 import { deployPreview } from './preview';
 
 type County = {
@@ -27,10 +27,9 @@ export const sites = multi
       contactEmail: c.contactEmail || '',
       preview: c.preview === true,
       logoPath: c.logoPath || '',
-      donationUrl: c.donationUrl || '',
-      membershipUrl: c.membershipUrl || '',
+      ...paymentLinks(c, deployPreview),
       socialLinks: c.socialLinks || [],
-      calendar: deployPreview ? undefined : calendarFor(import.meta.env, c.slug),
+      calendar: calendarFor(import.meta.env, c.slug),
     }))
   : [
       {
@@ -38,7 +37,7 @@ export const sites = multi
         preview: false,
         base: '',
         slug: import.meta.env.PUBLIC_COUNTY_SLUG?.trim() || '',
-        membershipUrl: '',
+        ...paymentLinks(defaults, deployPreview),
         calendar: calendarFor(import.meta.env),
       },
     ];

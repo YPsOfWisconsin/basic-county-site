@@ -1,21 +1,11 @@
 ---
 import EventRow from './EventRow.astro';
+import { siteFor } from '../config/routes';
+import { sampleEvents } from '../utils/sampleEvents';
 
-const samples = [
-  { title: 'County meeting', time: '6:00 PM CT', days: 7 },
-  { title: 'Community clean-up', time: '9:00 AM CT', days: 16 },
-];
+const site = siteFor(Astro.params.county);
 ---
 
 <div class="event-list">
-  {samples.map(({ title, time, days }) => (
-    <EventRow
-      sample
-      date={new Date(Date.now() + days * 86400000)}
-      title={title}
-      range={time}
-      location="Sample event"
-      description="This example shows how meeting details will appear when the county connects its calendar."
-    />
-  ))}
+  {sampleEvents(site).map((event) => <EventRow {...event} ics={site.base + '/events/' + event.slug + '.ics'} />)}
 </div>

@@ -1,4 +1,4 @@
-import { registry } from '../src/config/registry.mjs';
+import { isMultiCounty, registry } from '../src/config/registry.mjs';
 import { OAuth2Client } from 'google-auth-library';
 
 const google = new OAuth2Client();
@@ -47,7 +47,7 @@ export async function countyResponse(request, env, store, verifyToken = verify) 
   const county = url.searchParams.get('county');
   if (!county || !/^[a-z0-9-]{1,64}$/.test(county)) return reply(400);
   const site = registry(env).find((c) => c.slug === county);
-  if (env.PUBLIC_MULTI_COUNTY === 'true' && !site) return reply(404);
+  if (isMultiCounty(env) && !site) return reply(404);
   const method = request.method;
   if (!['GET', 'POST', 'PUT'].includes(method)) return reply(405);
   try {

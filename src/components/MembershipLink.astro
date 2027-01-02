@@ -1,0 +1,22 @@
+---
+import { siteFor } from '../config/routes';
+import Arrow from './Arrow.astro';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const site = siteFor(Astro.params.county);
+const href = site.membershipUrl || site.base + '/get-involved/#membership';
+---
+
+<a
+  class:list={['button', 'join-link', { compact }]}
+  href={href}
+  rel={site.membershipUrl ? 'noreferrer' : undefined}
+  aria-label={`Join now or renew your ${site.countyName} membership`}
+>
+  <span>Join now<span class="renew"> or renew</span></span>
+  <Arrow />
+</a>
