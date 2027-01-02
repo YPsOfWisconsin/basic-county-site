@@ -7,11 +7,26 @@ import {
 } from '../../../utils/events';
 
 import { eventPaths } from '../../../utils/countyContent';
-export const getStaticPaths = eventPaths;
+import { deployPreview } from '../../../config/preview';
+import { sites } from '../../../config/routes';
+import { sampleEvents } from '../../../utils/sampleEvents';
+import { calendarAttachment } from '../../../utils/calendarExport.mjs';
+
+export async function getStaticPaths() {
+  const paths = await eventPaths();
+  if (!deployPreview) return paths;
+  const samples = sites.flatMap((site) => {
+    const county = site.base ? site.slug : undefined;
+    if (site.calendar || paths.some((path) => path.params.county === county)) return [];
+    return sampleEvents(site).map(({ slug, ics }) => ({ params: { county, slug }, props: { ics } }));
+  });
+  return [...paths, ...samples];
+}
 
 const escape = escapeCalendarText;
 
 export const GET: APIRoute = ({ props, site }) => {
+  if (props.ics) return calendarAttachment(props.ics);
   const { event } = props;
   const uidHost = site?.host ?? 'example.org';
   const lines = [

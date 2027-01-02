@@ -60,3 +60,84 @@ test('timed events handle DST and all-day events preserve the exclusive end date
     await server.close();
   }
 });
+
+test('sample events export matching Google and iCalendar times across Central daylight saving changes', async () => {
+  const server = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, watch: null, ws: false } });
+  try {
+    const { sampleEvents } = await server.ssrLoadModule('/src/utils/sampleEvents.ts');
+    const site = { slug: 'racine', countyName: 'Racine County' };
+    for (const [day, expected] of [
+      ['2027-03-07', ['20270314T230000Z/20270315T000000Z', '20270323T140000Z/20270323T150000Z']],
+      ['2027-10-31', ['20271108T000000Z/20271108T010000Z', '20271116T150000Z/20271116T160000Z']],
+    ]) {
+      const rows = sampleEvents(site, new Date(day));
+      assert.deepEqual(rows.map(row => row.range), ['6:00 PM CT', '9:00 AM CT']);
+      for (const [i, row] of rows.entries()) {
+        const google = new URL(row.google);
+        const title = '[Demo] Racine County — ' + row.title;
+        assert.equal(google.origin, 'https://calendar.google.com');
+        assert.equal(google.searchParams.get('action'), 'TEMPLATE');
+        assert.equal(google.searchParams.get('text'), title);
+        assert.equal(google.searchParams.get('dates'), expected[i]);
+        assert.equal(row.slug, 'sample-' + (i + 1));
+        const ics = row.ics;
+        const [start, end] = expected[i].split('/');
+        assert.ok(ics.includes('SUMMARY:' + title + '\r\n'));
+        assert.ok(ics.includes('DTSTART:' + start + '\r\nDTEND:' + end + '\r\n'));
+        assert.ok(ics.endsWith('END:VEVENT\r\nEND:VCALENDAR\r\n'));
+      }
+    }
+  } finally {
+    await server.close();
+  }
+});
+
+test('public calendar expands recurrences, honors exclusions and returns only public event fields', async () => {
+  const feed = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0',
+    'BEGIN:VEVENT', 'UID:series@google.com', 'SUMMARY:Meeting',
+    'DTSTART:20270115T000000Z', 'DTEND:20270115T010000Z',
+    'RRULE:FREQ=WEEKLY;COUNT=3', 'EXDATE:20270122T000000Z',
+    'ATTENDEE:mailto:private@example.org', 'LOCATION:Library', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:open@agency.example', 'SUMMARY:Open house',
+    'DTSTART;VALUE=DATE:20270118', 'DTEND;VALUE=DATE:20270120', 'END:VEVENT',
+    ...['CLASS:PRIVATE', 'CLASS:CONFIDENTIAL', 'STATUS:CANCELLED'].flatMap((flag, i) => [
+      'BEGIN:VEVENT', 'UID:hidden' + i, 'SUMMARY:Hidden', flag,
+      'DTSTART:20270115T020000Z', 'DTEND:20270115T030000Z', 'END:VEVENT',
+    ]),
+    'END:VCALENDAR', '',
+  ].join('\r\n');
+  const events = await readEvents({ PUBLIC_GOOGLE_CALENDAR_ID: env.PUBLIC_GOOGLE_CALENDAR_ID },
+    async () => new Response(feed), new Date('2027-01-02T00:00:00Z'));
+  assert.deepEqual(events.map(e => [e.title, e.start, e.end, e.allDay]), [
+    ['Meeting', '2027-01-15T00:00:00.000Z', '2027-01-15T01:00:00.000Z', false],
+    ['Open house', '2027-01-18', '2027-01-20', true],
+    ['Meeting', '2027-01-29T00:00:00.000Z', '2027-01-29T01:00:00.000Z', false],
+  ]);
+  assert.equal(events[0].location, 'Library');
+  assert.equal(events[1].id, 'open@agency.example');
+  assert.equal(new Set(events.map(e => e.id)).size, 3);
+  assert.doesNotMatch(JSON.stringify(events), /private@example/);
+});
+
+test('a failed public calendar is reported as unavailable, never as an empty schedule', async () => {
+  for (const status of [200, 404]) {
+    const result = await calendarResponse({ PUBLIC_GOOGLE_CALENDAR_ID: env.PUBLIC_GOOGLE_CALENDAR_ID },
+      async () => new Response('not a calendar', { status }));
+    assert.equal(result.status, 503);
+    assert.equal(result.headers.get('Cache-Control'), 'no-store');
+  }
+});
+
+test('a download serves one calendar attachment from a currently listed event', async () => {
+  const request = async () => Response.json({ items: [meeting, day] });
+  const response = await calendarResponse(env, request, 'winter');
+  assert.equal(response.headers.get('Content-Type'), 'text/calendar; charset=utf-8');
+  assert.equal(response.headers.get('Content-Disposition'), 'attachment; filename="event.ics"');
+  const body = await response.text();
+  assert.match(body, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(body, /DTSTART:20270117T000000Z/);
+  assert.match(body, /SUMMARY:Monthly meeting/);
+  assert.doesNotMatch(body, /Open house|private@example/);
+  assert.equal((await calendarResponse(env, request, 'missing')).status, 404);
+});

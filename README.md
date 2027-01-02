@@ -43,7 +43,7 @@ astro.config.mjs
 
 ## Customize the site
 
-1. Edit `src/config/site.ts` to set the party name, county, short description, logo path, donation URL, contact email, and social profiles. The sample identity and links are fictional examples; replace them before launch. The logo path is optional and should point to a file in `public/`, such as `/images/county-logo.svg`.
+1. Edit [counties.json](src/config/counties.json) for the Wisconsin directory or [site.ts](src/config/site.ts) for a single-county site. Replace sample contact details and links before launching a live county. The optional logo path points to a file in `public/`, such as `/images/county-logo.svg`.
 2. Update the CSS custom properties at the top of `src/styles/global.css` to change the colors, type, and page width. Check text contrast after changing colors.
 3. Replace the sample copy in the pages and Markdown entries. The global navigation and footer are in `src/components/` and appear through the single shared layout.
 4. Set `site` in `astro.config.mjs` to the canonical production URL. This is used for absolute Open Graph URLs and calendar event identifiers.
@@ -54,9 +54,13 @@ Public pages have static HTML defaults. The optional Calendar and editor integra
 
 Netlify Deploy Previews enable the map and a browser-only editor via [netlify.toml](netlify.toml). Choose **Try editor** on the map or a county page, then **Save preview** and **View website**. **Reset demo** clears the selected county's edits in this browser. Use sample data only, especially on shared devices.
 
-Keep `PUBLIC_DEPLOY_PREVIEW` scoped to Deploy Previews and keep credentials out of that context. These builds skip Google sign-in, use sample events where no county Markdown events exist, and never publish edits. Both Netlify Functions reject Deploy Preview requests. Production and branch deploys keep their existing settings.
+Expand an event on the homepage or Events page to use **Add to Google Calendar** or **Download .ics**. Racine reads the public **County Website Test Events** Google Calendar. Change its events in Google Calendar to test the feed without redeploying. Other previews with no calendar or Markdown events show two generated samples. Saving an event adds it to your own calendar. Resetting the website demo won't remove it.
 
-Local development and production default to single-county mode. To try the directory locally, set `PUBLIC_MULTI_COUNTY=true` in `.env.development.local` and restart Astro. For a live multi-county deployment, set it for **both builds and functions** in Netlify. Before launch, remove any sample rows in [counties.json](src/config/counties.json) that are not participating. Set a verified public contact address and remove `preview` for each live county.
+Keep `PUBLIC_DEPLOY_PREVIEW` scoped to Deploy Previews and keep credentials out of that context. These builds skip Google sign-in and live checkouts. The editor function rejects preview requests. The events function reads only public Google iCalendar feeds explicitly listed as `previewCalendarId` in [counties.json](src/config/counties.json). Production ignores that field.
+
+On the membership button PR, the Deploy Preview sets `PUBLIC_COMPARE_MEMBERSHIP=true`. This adds **A · Standard** and **B · Bold** to county homepages alongside **Try editor** and sample events. Open `/racine/?join=a` or `/racine/?join=b` to share a design. Both buttons go to the same place. Production always uses A and ignores the comparison parameter.
+
+The Wisconsin directory is the default for local development, production and both Netlify Functions. To run the single-county starter, set `PUBLIC_MULTI_COUNTY=false` for **both builds and functions** and rebuild. An existing `false` setting overrides the new default. For each county ready to go live, set a verified public contact address in [counties.json](src/config/counties.json) and remove its `preview` flag.
 
 Each live row needs only a stable URL slug, a display name without “County” and a public contact address.
 
@@ -66,7 +70,7 @@ Each live row needs only a stable URL slug, a display name without “County” 
 
 - `/` lists sites. `/racine/` and `/racine/events/` are generated from the same templates as every other county. `/admin/` lists editors and `/racine/admin/` opens Racine’s sign-in page.
 - Add optional `membershipUrl`, `donationUrl`, `description`, `logoPath` or `socialLinks` to a row. Use HTTPS for external destinations. Missing payment links are hidden. Keep photos and documents under `public/images/<slug>/` or `public/documents/<slug>/`.
-- Set `calendarId` on the row or override it with `PUBLIC_GOOGLE_CALENDAR_ID_RACINE` for builds and functions. Uppercase the slug and replace hyphens with underscores. One server-only Calendar API key serves all public calendars. Multi-county mode ignores the single-site calendar.
+- Set `calendarId` on the row or override it with `PUBLIC_GOOGLE_CALENDAR_ID_RACINE` for builds and functions. Uppercase the slug and replace hyphens with underscores. One optional server-only Calendar API key serves all public calendars. Multi-county mode ignores the single-site calendar.
 - Place Markdown in `src/content/news/racine/` and `src/content/events/racine/`. Counties can reuse filenames. Google Calendar replaces Markdown events only for the county with that calendar. Top-level samples stay in single-site mode. Include the county prefix in local links you write in Markdown.
 - Use one Google web client per deployment and set the private `COUNTY_ADMINS` JSON by slug, e.g. `{"racine":["your-address@example.invalid"],"dane":[]}`. A county with an empty or missing grant list has no publishers. Use an approved Gmail address for the actual grant. Calendar sharing is separate.
 
@@ -110,14 +114,14 @@ The homepage and news list show posts published within the past year. Older post
 ## Google Calendar events (optional)
 
 1. Create a [dedicated public calendar](https://support.google.com/calendar/answer/37083) with public event details. Keep personal appointments and private meeting links elsewhere. Copy its Calendar ID from Settings → Integrate calendar.
-2. Enable the [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com) and create an [API key](https://developers.google.com/workspace/guides/create-credentials) restricted to that API. The server reads public data only.
-3. Copy the template to a local file with `cp -n .env.example .env`. Set `PUBLIC_GOOGLE_CALENDAR_ID` and `GOOGLE_CALENDAR_API_KEY`. Never commit the key. Restart the dev server after configuration changes.
-4. Run `npm run dev` and check /events/ and the homepage. Test with four future events, then edit one and cancel another. Run `npm test` for offline tests.
-5. In Netlify, set the calendar ID for builds and functions and the key for functions only. Deploy once. Plain static hosting and Astro preview alone do not serve the function. Use the development server locally.
+2. Copy the template to a local file with `cp -n .env.example .env`. Set `PUBLIC_GOOGLE_CALENDAR_ID_RACINE` for Racine or `PUBLIC_GOOGLE_CALENDAR_ID` in single-site mode. The function can read Google's public iCalendar feed with just the ID.
+3. Optionally enable the [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com) and set `GOOGLE_CALENDAR_API_KEY` to an [API key](https://developers.google.com/workspace/guides/create-credentials) restricted to that API. This selects the JSON API and links event titles to Google. Never commit the key.
+4. Run `npm run dev` and check the county homepage and Events page. Test with four future events, then edit one and cancel another. Run `npm test` for offline tests.
+5. In Netlify, set the calendar ID for builds and functions and the optional key for functions only. Deploy once. Plain static hosting and Astro preview alone do not serve the function. Use the development server locally.
 
-The homepage shows three events and /events/ lists the next 365 days. Event titles link to Google for details. The [API](https://developers.google.com/workspace/calendar/api/v3/reference/events/list) expands recurring meetings. Times display in US Central time. Pages poll every five minutes while visible and on tab return. Successful responses can be cached for five minutes. Edits need no build. If the service fails, the list shows a warning and a public calendar link. There is no separate calendar grid.
+The homepage shows three events and the Events page lists the next 365 days. Recurring meetings are expanded and times display in US Central time. Pages poll every five minutes while visible and on tab return. Successful responses can be cached for five minutes. Edits need no build. If the service fails, the list shows a warning and a public calendar link. There is no separate calendar grid.
 
-With no calendar ID, the original Markdown events and detail pages remain enabled. Setting an ID disables those pages and their static downloads. Google events have their own browser-generated downloads.
+With no calendar ID, the original Markdown events and detail pages remain enabled. Setting an ID disables those pages and their static downloads. For Google events, the function looks up the requested ID in the county’s current public events and returns an iCalendar attachment.
 
 ## Add events and calendar links using Markdown
 
@@ -151,9 +155,17 @@ Place public PDFs and other downloadable files in `public/documents/`, then link
 
 Files in `public/` are copied unchanged to the built site. Do not put private, member-only, or sensitive files there: public assets can be downloaded by anyone.
 
-## Contact and donations
+## Membership and donations
 
-The contact page uses a `mailto:` link so the site works without a form service. For a hosted form, use a provider such as [Formspree](https://formspree.io/) or Netlify Forms, and add its form endpoint/attributes only after reviewing its privacy and spam protections. Fundraising is an external link configured in `src/config/site.ts`; this starter does not collect or store payment data.
+The homepage banner and the header on interior pages share one membership link. Set `membershipUrl` to the county-approved HTTPS page for joining and renewing. Use `src/config/site.ts` for a single site or the county’s entry in `src/config/counties.json` for a multi-county build.
+
+- Leave it blank to direct visitors to the membership section on **Get involved**. Confirm the public contact email before launch.
+- Set `donationUrl` separately for gifts. It never serves as a membership fallback.
+- Sample counties and Netlify Deploy Previews show a local membership demo and hide both checkout links.
+
+## Contact
+
+The contact page uses a `mailto:` link so the site works without a form service. For a hosted form, use a provider such as [Formspree](https://formspree.io/) or Netlify Forms, and add its form endpoint/attributes only after reviewing its privacy and spam protections. The site does not collect or store payment data.
 
 ## Deployment
 

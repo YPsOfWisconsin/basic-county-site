@@ -14,7 +14,7 @@ export default defineConfig({
     hooks: {
       'astro:server:setup': ({ server }) => {
         const env = loadEnv(server.config.mode, process.cwd(), [
-          'PUBLIC_GOOGLE_', 'GOOGLE_CALENDAR_', 'COUNTY_ADMINS', 'PUBLIC_MULTI_COUNTY',
+          'PUBLIC_GOOGLE_', 'GOOGLE_CALENDAR_', 'COUNTY_ADMINS', 'PUBLIC_MULTI_COUNTY', 'PUBLIC_DEPLOY_PREVIEW',
         ]);
         server.middlewares.use('/.netlify/functions/county', localCounty(env));
         server.middlewares.use('/.netlify/functions/events', async (req, res) => {

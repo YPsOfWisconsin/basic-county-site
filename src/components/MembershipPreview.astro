@@ -1,0 +1,131 @@
+<!-- Only mounted in the demo bar on county homepages. The real link keeps its destination. -->
+<div class="join-preview" role="radiogroup" aria-label="Compare membership button designs">
+  <strong>Join button</strong>
+  <label>
+    <input type="radio" name="join" value="a" aria-label="A · Standard" checked />
+    <span>A<span> Standard</span></span>
+  </label>
+  <label>
+    <input type="radio" name="join" id="join-bold" value="b" aria-label="B · Bold" />
+    <span>B<span> Bold</span></span>
+  </label>
+</div>
+
+<script>
+  const options = document.querySelectorAll<HTMLInputElement>('.join-preview input');
+  const selected = new URLSearchParams(location.search).get('join') === 'b' ? 'b' : 'a';
+  for (const option of options) {
+    option.checked = option.value === selected;
+    option.addEventListener('change', () => {
+      const url = new URL(location.href);
+      url.searchParams.set('join', option.value);
+      history.replaceState(history.state, '', url);
+    });
+  }
+</script>
+
+<style>
+  .join-preview {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--color-white);
+    font-size: 0.8rem;
+  }
+  strong {
+    margin-right: 0.5rem;
+    font-weight: 600;
+  }
+  label {
+    position: relative;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  label > span {
+    display: block;
+    padding: 0.25rem 0.7rem;
+    border-radius: 4px;
+    background: #ffffff20;
+    font-weight: 750;
+    text-align: center;
+  }
+  label > span > span {
+    color: inherit;
+    font-weight: 500;
+  }
+  label:hover > span {
+    background: #ffffff38;
+  }
+  input:checked + span {
+    background: var(--color-paper);
+    color: var(--color-navy);
+  }
+  input:focus-visible + span {
+    outline: 2px solid white;
+    outline-offset: 2px;
+  }
+
+  /* The same link, with the county poster's display type and a larger touch target. */
+  :global(body:has(#join-bold:checked) .hero-links .join-link) {
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.85rem 1.2rem;
+    text-align: left;
+    font: 400 clamp(1.65rem, 2.4vw, 2.15rem)/1.1 var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    box-shadow: 0 4px 0 #981828;
+  }
+  :global(body:has(#join-bold:checked) .join-link .renew) {
+    display: block;
+    margin-top: 0.25rem;
+    font: 650 0.875rem/1.25 var(--font-body);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  :global(body:has(#join-bold:checked) .join-link .renew)::after {
+    content: ' your membership';
+  }
+  :global(body:has(#join-bold:checked) .join-link .arrow) {
+    display: block;
+    flex-shrink: 0;
+    width: 2.65rem;
+    height: 2.65rem;
+    padding: 0.55rem;
+    background: white;
+    color: #bc1928;
+    border-radius: 50%;
+  }
+
+  @media (max-width: 800px) {
+    label > span > span {
+      display: none;
+    }
+    label > span {
+      min-width: 2.25rem;
+      line-height: 1.7rem;
+    }
+  }
+  @media (max-width: 580px) {
+    strong {
+      display: none;
+    }
+    :global(body:has(#join-bold:checked) .hero-links) {
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    :global(body:has(#join-bold:checked) .hero-links .join-link) {
+      width: 100%;
+      gap: 0.5rem;
+      padding-inline: 0.85rem;
+      white-space: normal;
+    }
+  }
+</style>

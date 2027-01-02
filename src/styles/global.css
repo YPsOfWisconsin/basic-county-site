@@ -72,6 +72,9 @@ img {
 }
 .brand {
   gap: 11px;
+  margin-right: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--color-navy);
   font-weight: 800;
   font-size: 1.5rem;
@@ -173,6 +176,20 @@ h2 {
   background: #8f1d2b;
 }
 
+.join-link {
+  font-weight: 800;
+  white-space: nowrap;
+  gap: 0.7rem;
+}
+.join-link.compact {
+  font-size: 0.94rem;
+  padding: 0.5rem 1rem;
+}
+@media (max-width: 1150px) {
+  .join-link.compact .renew {
+    display: none;
+  }
+}
 .button-secondary {
   border-color: var(--color-blue);
   color: var(--color-blue);
@@ -554,10 +571,20 @@ h2 {
     display: block;
     padding: 0.45rem 0.7rem;
   }
+  .join-link.compact {
+    order: 1;
+    min-height: 44px;
+    padding: 0.45rem 0.8rem;
+  }
+  .menu-toggle {
+    order: 2;
+    min-height: 44px;
+  }
   .menu-toggle:not([hidden])[aria-expanded='false'] + .main-nav {
     display: none;
   }
   .main-nav {
+    order: 3;
     width: 100%;
     gap: 0.25rem 1.4rem;
   }
@@ -585,6 +612,20 @@ h2 {
   }
   .brand small {
     font-size: 0.56rem;
+  }
+}
+@media (max-width: 520px) {
+  .header-inner:has(.join-link) .brand {
+    flex: 1;
+    gap: 6px;
+  }
+  .header-inner:has(.join-link) .menu-toggle span,
+  .join-link.compact .arrow {
+    display: none;
+  }
+  .join-link.compact {
+    font-size: 0.875rem;
+    padding-inline: 0.65rem;
   }
 }
 @media (max-width: 760px) {

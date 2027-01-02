@@ -1,7 +1,7 @@
 ---
 interface Props {
-  sample?: boolean;
   date?: Date;
+  timeZone?: string;
   range?: string;
   location?: string;
   description?: string;
@@ -10,19 +10,19 @@ interface Props {
   google?: string;
   ics?: string;
 }
-const { date, range, location, description, title, href, google, ics } = Astro.props;
+const { date, timeZone = 'UTC', range, location, description, title, href, google, ics } = Astro.props;
 ---
 
 <details class="event-card">
   <summary>
     <time class="event-date" datetime={date?.toISOString()}>
-      <b>{date?.toLocaleDateString('en-US', { day: '2-digit', timeZone: 'UTC' })}</b>
+      <b>{date?.toLocaleDateString('en-US', { day: '2-digit', timeZone })}</b>
       <span>
         <span class="event-month">
-          {date?.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })}
+          {date?.toLocaleDateString('en-US', { month: 'short', timeZone })}
         </span>
         <span class="event-weekday">
-          {date?.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })}
+          {date?.toLocaleDateString('en-US', { weekday: 'short', timeZone })}
         </span>
       </span>
     </time>
@@ -37,15 +37,13 @@ const { date, range, location, description, title, href, google, ics } = Astro.p
   </summary>
   <div class="event-body">
     <p class="details">{description}</p>
-    {!Astro.props.sample && (
-      <div class="event-links">
-        <a href={google} target="_blank" rel="noreferrer">
-          Add to Google Calendar
-        </a>
-        <a href={ics} download="event.ics">
-          Download .ics
-        </a>
-      </div>
-    )}
+    <div class="event-links">
+      <a href={google} target="_blank" rel="noreferrer">
+        Add to Google Calendar
+      </a>
+      <a href={ics} download="event.ics">
+        Download .ics
+      </a>
+    </div>
   </div>
 </details>

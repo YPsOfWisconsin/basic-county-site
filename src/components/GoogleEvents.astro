@@ -26,7 +26,7 @@ url.searchParams.set('ctz', 'America/Chicago');
 <script>
   import { displayDate, calendarLinks, type PublicEvent } from '../utils/googleCalendar';
 
-  function card(template: HTMLTemplateElement, event: PublicEvent) {
+  function card(template: HTMLTemplateElement, event: PublicEvent, endpoint: string) {
     const element = template.content.cloneNode(true) as DocumentFragment;
     const time = element.querySelector('time')!;
     time.dateTime = event.start;
@@ -51,10 +51,10 @@ url.searchParams.set('ctz', 'America/Chicago');
     } else heading.textContent = event.title;
     element.querySelector('.event-location')!.textContent = event.location;
     element.querySelector('.details')!.textContent = event.description;
-    const { google, ics } = calendarLinks(event);
-    element.querySelector<HTMLAnchorElement>('.event-links a')!.href = google;
-    element.querySelector<HTMLAnchorElement>('a[download]')!.href =
-      'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+    element.querySelector<HTMLAnchorElement>('.event-links a')!.href = calendarLinks(event).google;
+    const download = new URL(endpoint, location.origin);
+    download.searchParams.set('download', event.id);
+    element.querySelector<HTMLAnchorElement>('a[download]')!.href = download.href;
     return element;
   }
 
@@ -68,14 +68,15 @@ url.searchParams.set('ctz', 'America/Chicago');
       try {
         const county = root.dataset.calendar;
         const query = county ? '?county=' + encodeURIComponent(county) : '';
-        const response = await fetch('/.netlify/functions/events' + query, {
+        const endpoint = '/.netlify/functions/events' + query;
+        const response = await fetch(endpoint, {
           signal: AbortSignal.timeout(12000),
         });
         if (!response.ok) throw new Error();
         const events: PublicEvent[] = await response.json();
         const visible = events.slice(0, Number(root.dataset.limit) || events.length);
         const snapshot = JSON.stringify(visible);
-        if (snapshot !== previous) list.replaceChildren(...visible.map((e) => card(template, e)));
+        if (snapshot !== previous) list.replaceChildren(...visible.map((e) => card(template, e, endpoint)));
         previous = snapshot;
         status.textContent = visible.length ? '' : 'No upcoming events in the next 12 months.';
       } catch {

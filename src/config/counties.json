@@ -17,7 +17,7 @@
   {"slug": "milwaukee", "name": "Milwaukee", "preview": true},
   {"slug": "oneida", "name": "Oneida", "preview": true},
   {"slug": "price", "name": "Price", "preview": true},
-  {"slug": "racine", "name": "Racine", "preview": true},
+  {"slug": "racine", "name": "Racine", "preview": true, "previewCalendarId": "68a09c82c583d0b7f7382183ecf35e00809acdd7cb3d1b60f782c7ea3b9d6269@group.calendar.google.com"},
   {"slug": "sawyer", "name": "Sawyer", "preview": true},
   {"slug": "washburn", "name": "Washburn", "preview": true},
   {"slug": "waushara", "name": "Waushara", "preview": true},

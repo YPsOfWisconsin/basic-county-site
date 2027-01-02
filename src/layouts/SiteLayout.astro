@@ -1,10 +1,12 @@
 ---
+import MembershipLink from '../components/MembershipLink.astro';
+import MembershipPreview from '../components/MembershipPreview.astro';
 import StateMark from '../components/StateMark.astro';
 import Arrow from '../components/Arrow.astro';
 import websites from '../config/county-websites.json';
 import CountyContact from '../components/CountyContact.astro';
 import { siteFor } from '../config/routes';
-import { deployPreview } from '../config/preview';
+import { compareMembership, deployPreview } from '../config/preview';
 import '../styles/theme.css';
 import '../styles/global.css';
 
@@ -20,11 +22,12 @@ const initials = site.countyName
 
 interface Props {
   title: string;
+  home?: boolean;
   description?: string;
   image?: string;
 }
 
-const { title, description = site.description, image } = Astro.props;
+const { title, home = false, description = site.description, image } = Astro.props;
 const pageTitle = title === site.partyName ? title : `${title} | ${site.shortName}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const socialImage = image ? new URL(image, Astro.site) : undefined;
@@ -64,6 +67,7 @@ const navItems = [
       <div class="county-bar">
         <div class="container">
           <a href="/">← All counties</a>
+          {compareMembership && home && <MembershipPreview />}
           {deployPreview ? (
             <span>Demo · <a href={site.base + '/admin/'}>Try editor →</a></span>
           ) : site.preview && (
@@ -105,13 +109,13 @@ const navItems = [
             )}
           </span>
         </a>
-        <button class="menu-toggle" aria-controls="site-links" aria-expanded="false" hidden>
-          Menu ☰
+        <button class="menu-toggle" aria-label="Menu" aria-controls="site-links" aria-expanded="false" hidden>
+          <span>Menu</span> ☰
         </button>
         <nav class="main-nav" id="site-links" aria-label="Main navigation">
           {navItems.map((item) => (
             <a
-              class:list={{ 'nav-action': item.href === '/get-involved', 'nav-home': item.href === '/' }}
+              class:list={{ 'nav-action': home && item.href === '/get-involved', 'nav-home': item.href === '/' }}
               href={site.base + item.href}
               aria-current={
                 Astro.url.pathname.replace(/\/$/, '') === site.base + item.href.replace(/\/$/, '')
@@ -120,10 +124,11 @@ const navItems = [
               }
             >
               {item.label}
-              {item.href === '/get-involved' && <Arrow />}
+              {home && item.href === '/get-involved' && <Arrow />}
             </a>
           ))}
         </nav>
+        {!home && <MembershipLink compact />}
       </div>
     </header>
     <script>
