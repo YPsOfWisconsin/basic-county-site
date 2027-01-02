@@ -53,8 +53,9 @@ const samples = sites.every((site) => site.preview);
       </section>
       {!admin && deployPreview && (
         <div class="container mode" role="group" aria-label="Map view" id="map-view" hidden>
-          <button type="button" aria-pressed="true">County websites</button>
-          <button type="button" aria-pressed="false">Statewide events</button>
+          <button type="button" data-view="websites" aria-pressed="true">County websites</button>
+          <button type="button" data-view="events" aria-pressed="false">Statewide events</button>
+          <button type="button" data-view="volunteer" aria-pressed="false">Volunteer board</button>
         </div>
       )}
       <div class:list={['container', 'browse', { admin }]}>
@@ -464,6 +465,8 @@ const samples = sites.every((site) => site.preview);
     }
   }
   @media (max-width: 530px) {
+    .mode:not([hidden]) { gap: .5rem; }
+    .mode button { flex: 1; text-wrap: balance; line-height: 1.25; }
     .landscape {
       background-size:
         46% auto,

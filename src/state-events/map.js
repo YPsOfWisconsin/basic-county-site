@@ -1,14 +1,16 @@
-// The default view keeps the original map links. Only an explicit Events view turns them into filters.
+import { matchesCounty, matchesFilter } from './filters.mjs';
+
+// The map stays a directory of ordinary links unless a visitor opens a preview.
 const get = (id) => document.getElementById(id);
 const controls = get('map-view');
-if (controls) {
-  const [websites, events] = controls.querySelectorAll('button');
+if (import.meta.env.PUBLIC_DEPLOY_PREVIEW === 'true' && controls) {
+  const buttons = [...controls.querySelectorAll('button[data-view]')];
   const browse = document.querySelector('.browse');
   const directory = browse.querySelector('.directory');
   const agenda = get('agenda');
   const picker = get('event-county');
-  const range = get('event-range');
-  const rows = [...agenda.querySelectorAll('details')];
+  const filters = { when: get('event-range'), skill: get('task-skill'), minutes: get('task-time') };
+  const rows = [...agenda.querySelectorAll('details[data-sources]')];
   const heading = document.querySelector('.landscape h1');
   const subtitle = document.querySelector('.landscape p');
   const skip = browse.querySelector('.skip-link');
@@ -22,23 +24,26 @@ if (controls) {
   ]));
   const params = new URLSearchParams(location.search);
   const selected = new Set((params.get('counties') || '').split(',').filter((slug) => regions.has(slug)));
-  if (['week', 'weekend'].includes(params.get('when'))) range.value = params.get('when');
-  let active = params.get('view') === 'events';
+  let view = 'websites';
 
   function update() {
     const available = new Set();
+    const taskMode = view === 'volunteer';
+    const noun = taskMode ? 'task' : 'event';
+    const values = { view };
+    for (const [key, select] of Object.entries(filters)) values[key] = select.value;
     let count = 0;
     for (const row of rows) {
       const sources = row.dataset.sources.split(' ');
-      const inRange = range.value === 'all' || row.dataset[range.value] === 'true';
-      if (inRange) sources.forEach((slug) => available.add(slug));
-      row.hidden = !inRange || (selected.size > 0 && !sources.some((slug) => selected.has(slug)));
+      const matches = taskMode === row.hasAttribute('data-skill') && matchesFilter(row.dataset, values);
+      if (matches) sources.forEach((slug) => available.add(slug));
+      row.hidden = !matches || !matchesCounty(sources, selected);
       if (!row.hidden) count++;
     }
     for (const [slug, { a, name }] of regions) {
       a.setAttribute('aria-pressed', String(selected.has(slug)));
       a.classList.toggle('available', available.has(slug));
-      const label = name + ' County' + (available.has(slug) ? '' : ' · No sample events');
+      const label = name + ' County' + (available.has(slug) ? '' : ' · No matching ' + noun + 's');
       a.setAttribute('aria-label', label);
       a.querySelector('title').textContent = label;
     }
@@ -50,22 +55,29 @@ if (controls) {
       return chip;
     }));
     picker.options[0].text = selected.size ? 'Add a county' : 'All counties';
-    for (const option of picker.options) option.disabled = selected.has(option.value);
+    for (const option of picker.options) {
+      option.disabled = selected.has(option.value);
+      option.hidden = Boolean(option.value) && !available.has(option.value);
+    }
     picker.value = '';
-    get('event-total').textContent = count + (count === 1 ? ' event' : ' events');
+    get('event-total').textContent = count + ' ' + noun + (count === 1 ? '' : 's');
     get('event-empty').hidden = count > 0;
-    get('event-reset').hidden = !selected.size && range.value === 'all';
+    get('event-empty').textContent = 'No matching sample ' + noun + 's. Try another county or clear the filters.';
+    get('event-reset').hidden = !selected.size && !Object.values(filters).some((f) => !f.hidden && f.selectedIndex > 0);
     get('event-copy').textContent = 'Copy link';
+    agenda.querySelector('.schedule').scrollTop = 0;
     syncURL();
   }
 
   function syncURL() {
     const url = new URL(location.href);
-    for (const key of ['view', 'counties', 'when']) url.searchParams.delete(key);
-    if (active) {
-      url.searchParams.set('view', 'events');
+    for (const key of ['view', 'counties', ...Object.keys(filters)]) url.searchParams.delete(key);
+    if (view !== 'websites') {
+      url.searchParams.set('view', view);
       if (selected.size) url.searchParams.set('counties', [...selected].join(','));
-      if (range.value !== 'all') url.searchParams.set('when', range.value);
+      for (const [key, select] of Object.entries(filters)) {
+        if (!select.hidden && select.selectedIndex > 0) url.searchParams.set(key, select.value);
+      }
     }
     history.replaceState(null, '', url);
   }
@@ -75,24 +87,35 @@ if (controls) {
     update();
   }
 
-  function switchView(show) {
-    active = show;
+  function switchView(next) {
+    view = next;
+    const active = view !== 'websites';
+    const taskMode = view === 'volunteer';
     browse.classList.toggle('events', active);
-    websites.setAttribute('aria-pressed', String(!active));
-    events.setAttribute('aria-pressed', String(active));
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.view === view));
     directory.hidden = active;
     agenda.hidden = !active;
-    heading.textContent = active ? 'Wisconsin events' : original.title;
-    subtitle.textContent = active ? 'Select one or more counties to combine their calendars.' : original.intro;
+    for (const el of agenda.querySelectorAll('[data-for]')) el.hidden = el.dataset.for !== view;
     skip.href = active ? '#event-county' : '#county-search';
-    skip.textContent = active ? 'Skip to event filters' : 'Skip to county list';
     if (active) {
-      legend.replaceChildren(...['Has events', 'No sample events', 'Selected'].map((label) => {
+      heading.textContent = taskMode ? 'Volunteer board' : 'Wisconsin events';
+      subtitle.textContent = taskMode
+        ? 'Find a task that fits your skills and schedule.'
+        : 'Select one or more counties to combine their calendars.';
+      get('list-heading').textContent = taskMode ? 'Open tasks' : 'Upcoming events';
+      skip.textContent = taskMode ? 'Skip to task filters' : 'Skip to event filters';
+      const labels = taskMode ? ['Has tasks', 'No matching tasks'] : ['Has events', 'No matching events'];
+      legend.replaceChildren(...[...labels, 'Selected'].map((label) => {
         const span = document.createElement('span');
         span.append(document.createElement('i'), label);
         return span;
       }));
-    } else legend.replaceChildren(...original.legend);
+    } else {
+      heading.textContent = original.title;
+      subtitle.textContent = original.intro;
+      legend.replaceChildren(...original.legend);
+      skip.textContent = 'Skip to county list';
+    }
     for (const { a, label, href, title } of regions.values()) {
       if (active) {
         a.removeAttribute('href');
@@ -112,26 +135,33 @@ if (controls) {
 
   for (const [slug, { a }] of regions) {
     a.addEventListener('click', (event) => {
-      if (!active) return;
+      if (view === 'websites') return;
       event.preventDefault();
       toggle(slug);
     });
     a.addEventListener('keydown', (event) => {
-      if (!active || !['Enter', ' '].includes(event.key)) return;
+      if (view === 'websites' || !['Enter', ' '].includes(event.key)) return;
       event.preventDefault();
       toggle(slug);
     });
   }
-  websites.onclick = () => switchView(false);
-  events.onclick = () => switchView(true);
+  for (const button of buttons) button.onclick = () => switchView(button.dataset.view);
   get('event-map').onclick = () => {
     const show = browse.classList.toggle('show-map');
     get('event-map').setAttribute('aria-expanded', String(show));
     get('event-map').textContent = show ? 'Hide map' : 'Show map';
   };
   picker.onchange = () => { if (picker.value) toggle(picker.value); };
-  range.onchange = update;
-  get('event-reset').onclick = () => { selected.clear(); range.value = 'all'; update(); };
+  for (const [key, select] of Object.entries(filters)) {
+    if ([...select.options].some((o) => o.value === params.get(key))) select.value = params.get(key);
+    select.onchange = update;
+  }
+  get('event-reset').onclick = () => {
+    selected.clear();
+    for (const select of Object.values(filters)) select.selectedIndex = 0;
+    update();
+    picker.focus();
+  };
   get('event-copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(location.href);
@@ -140,6 +170,24 @@ if (controls) {
       get('event-copy').textContent = 'Copy the address bar';
     }
   };
+  for (const help of agenda.querySelectorAll('.help')) {
+    const draft = help.closest('.description').querySelector('.draft');
+    help.onclick = () => {
+      draft.hidden = !draft.hidden;
+      help.setAttribute('aria-expanded', String(!draft.hidden));
+      help.textContent = draft.hidden ? 'I can help' : 'Close draft';
+      if (!draft.hidden) draft.scrollIntoView({ block: 'nearest' });
+    };
+    draft.querySelector('button').onclick = async () => {
+      const status = draft.querySelector('[role=status]');
+      try {
+        await navigator.clipboard.writeText(draft.querySelector('p').textContent);
+        status.textContent = 'Copied. Nothing sent.';
+      } catch {
+        status.textContent = 'Select the text above to copy it.';
+      }
+    };
+  }
   controls.hidden = false;
-  if (active) switchView(true);
+  if (['events', 'volunteer'].includes(params.get('view'))) switchView(params.get('view'));
 }
