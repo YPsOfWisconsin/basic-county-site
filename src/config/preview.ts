@@ -1,5 +1,4 @@
-// All Deploy Previews stay isolated from live integrations, including design reviews.
+// Set only by the Deploy Preview build context in netlify.toml.
 export const deployPreview = import.meta.env.PUBLIC_DEPLOY_PREVIEW === 'true';
+// Button comparisons add a control without changing any other preview features.
 export const compareMembership = deployPreview && import.meta.env.PUBLIC_COMPARE_MEMBERSHIP === 'true';
-export const showDemo = deployPreview && !compareMembership;
-export const googleClientId = deployPreview ? '' : import.meta.env.PUBLIC_GOOGLE_CLIENT_ID?.trim() || '';

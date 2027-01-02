@@ -56,7 +56,7 @@ Netlify Deploy Previews enable the map and a browser-only editor via [netlify.to
 
 Keep `PUBLIC_DEPLOY_PREVIEW` scoped to Deploy Previews and keep credentials out of that context. These builds skip Google sign-in and live checkouts and never publish edits. Both Netlify Functions reject Deploy Preview requests.
 
-On the membership button PR, the Deploy Preview sets `PUBLIC_COMPARE_MEMBERSHIP=true`. It shows **A · Standard** and **B · Bold** on county homepages in place of the editor demo and sample events. Open `/racine/?join=a` or `/racine/?join=b` to share a design. Both buttons go to the same place. Production always uses A and ignores the comparison parameter.
+On the membership button PR, the Deploy Preview sets `PUBLIC_COMPARE_MEMBERSHIP=true`. This adds **A · Standard** and **B · Bold** to county homepages alongside **Try editor** and sample events. Open `/racine/?join=a` or `/racine/?join=b` to share a design. Both buttons go to the same place. Production always uses A and ignores the comparison parameter.
 
 The Wisconsin directory is the default for local development, production and both Netlify Functions. To run the single-county starter, set `PUBLIC_MULTI_COUNTY=false` for **both builds and functions** and rebuild. An existing `false` setting overrides the new default. For each county ready to go live, set a verified public contact address in [counties.json](src/config/counties.json) and remove its `preview` flag.
 
