@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { countyResponse } from '../server/county.mjs';
 
-const env = { PUBLIC_GOOGLE_CLIENT_ID: 'client', COUNTY_ADMINS: '{"one":["editor@gmail.com"]}' };
+const single = { PUBLIC_MULTI_COUNTY: 'false' };
+const env = { ...single, PUBLIC_GOOGLE_CLIENT_ID: 'client', COUNTY_ADMINS: '{"one":["editor@gmail.com"]}' };
 const page = {
   headline: 'Hello',
   intro: 'Intro',
@@ -65,7 +66,7 @@ test('every write requires an approved, verified Google account for that county'
     assert.equal((await send('PUT', token, page)).status, status);
   }
   assert.equal((await send('PUT', 'approved', page, 'two')).status, 403);
-  assert.equal((await send('PUT', 'approved', page, 'one', {})).status, 503);
+  assert.equal((await send('PUT', 'approved', page, 'one', single)).status, 503);
   assert.equal(await (await send('GET')).json(), null);
 });
 

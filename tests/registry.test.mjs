@@ -8,6 +8,20 @@ import { countyResponse } from '../server/county.mjs';
 const env = { PUBLIC_MULTI_COUNTY: 'true', PUBLIC_GOOGLE_CALENDAR_ID: 'original-calendar' };
 const example = { name: 'Example', slug: 'example', contactEmail: 'test@example.org' };
 
+test('the directory, calendar and editor default to registered counties', async () => {
+  const defaults = { PUBLIC_GOOGLE_CALENDAR_ID: 'single-only' };
+  assert.deepEqual(registry(defaults, [example]), [example]);
+  const { slug } = registry(defaults)[0];
+  const key = 'PUBLIC_GOOGLE_CALENDAR_ID_' + slug.toUpperCase().replaceAll('-', '_');
+  assert.equal(calendarFor(defaults), undefined);
+  assert.equal(calendarFor({ ...defaults, [key]: 'county-only' }, slug), 'county-only');
+  const read = (name) => countyResponse(
+    new Request('https://example.org/?county=' + name), defaults, { getWithMetadata: () => null }
+  );
+  assert.equal((await read(slug)).status, 200);
+  assert.equal((await read('retired-test-site')).status, 404);
+});
+
 test('single-site mode keeps the original calendar and rejects county selectors', () => {
   const single = { ...env, PUBLIC_MULTI_COUNTY: 'false' };
   assert.deepEqual(registry(single), []);

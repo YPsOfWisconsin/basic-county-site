@@ -43,7 +43,7 @@ astro.config.mjs
 
 ## Customize the site
 
-1. Edit `src/config/site.ts` to set the party name, county, short description, logo path, donation URL, contact email, and social profiles. The sample identity and links are fictional examples; replace them before launch. The logo path is optional and should point to a file in `public/`, such as `/images/county-logo.svg`.
+1. Edit [counties.json](src/config/counties.json) for the Wisconsin directory or [site.ts](src/config/site.ts) for a single-county site. Replace sample contact details and links before launching a live county. The optional logo path points to a file in `public/`, such as `/images/county-logo.svg`.
 2. Update the CSS custom properties at the top of `src/styles/global.css` to change the colors, type, and page width. Check text contrast after changing colors.
 3. Replace the sample copy in the pages and Markdown entries. The global navigation and footer are in `src/components/` and appear through the single shared layout.
 4. Set `site` in `astro.config.mjs` to the canonical production URL. This is used for absolute Open Graph URLs and calendar event identifiers.
@@ -56,7 +56,7 @@ Netlify Deploy Previews enable the map and a browser-only editor via [netlify.to
 
 Keep `PUBLIC_DEPLOY_PREVIEW` scoped to Deploy Previews and keep credentials out of that context. These builds skip Google sign-in, use sample events where no county Markdown events exist, and never publish edits. Both Netlify Functions reject Deploy Preview requests. Production and branch deploys keep their existing settings.
 
-Local development and production default to single-county mode. To try the directory locally, set `PUBLIC_MULTI_COUNTY=true` in `.env.development.local` and restart Astro. For a live multi-county deployment, set it for **both builds and functions** in Netlify. Before launch, remove any sample rows in [counties.json](src/config/counties.json) that are not participating. Set a verified public contact address and remove `preview` for each live county.
+The Wisconsin directory is the default for local development, production and both Netlify Functions. To run the single-county starter, set `PUBLIC_MULTI_COUNTY=false` for **both builds and functions** and rebuild. An existing `false` setting overrides the new default. For each county ready to go live, set a verified public contact address in [counties.json](src/config/counties.json) and remove its `preview` flag.
 
 Each live row needs only a stable URL slug, a display name without “County” and a public contact address.
 

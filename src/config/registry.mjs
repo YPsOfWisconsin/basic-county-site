@@ -1,5 +1,10 @@
 import counties from './counties.json' with { type: 'json' };
 
+// The static build and both Netlify Functions must agree even with no environment overrides.
+export function isMultiCounty(env) {
+  return env.PUBLIC_MULTI_COUNTY !== 'false';
+}
+
 // A sample county or deploy preview must never send a visitor to a checkout.
 export function paymentLinks(site, deployPreview) {
   function checked(link) {
@@ -17,7 +22,7 @@ export function paymentLinks(site, deployPreview) {
 
 // The static build and both Functions resolve the same public list. Never put grants here.
 export function registry(env, entries = counties) {
-  if (env.PUBLIC_MULTI_COUNTY !== 'true') return [];
+  if (!isMultiCounty(env)) return [];
   if (!Array.isArray(entries) || !entries.length) throw Error('Configure at least one county');
   const seen = new Set();
   for (const county of entries) {
@@ -44,7 +49,7 @@ export function registry(env, entries = counties) {
 }
 
 export function calendarFor(env, slug) {
-  if (env.PUBLIC_MULTI_COUNTY !== 'true') return slug ? undefined : env.PUBLIC_GOOGLE_CALENDAR_ID?.trim();
+  if (!isMultiCounty(env)) return slug ? undefined : env.PUBLIC_GOOGLE_CALENDAR_ID?.trim();
   const county = registry(env).find((c) => c.slug === slug);
   if (!county) return undefined;
   const key = 'PUBLIC_GOOGLE_CALENDAR_ID_' + slug.toUpperCase().replaceAll('-', '_');
