@@ -54,6 +54,8 @@ Public pages have static HTML defaults. The optional Calendar and editor integra
 
 Netlify Deploy Previews enable the map and a browser-only editor via [netlify.toml](netlify.toml). Choose **Try editor** on the map or a county page, then **Save preview** and **View website**. **Reset demo** clears the selected county's edits in this browser. Use sample data only, especially on shared devices.
 
+Expand a sample event on the homepage or Events page to try **Add to Google Calendar** or **Download .ics**. These one-hour events use Central time and include `[Demo]` and the county name in the calendar title. Saving one adds it to your own calendar. Resetting the website demo won't remove it from your calendar.
+
 Keep `PUBLIC_DEPLOY_PREVIEW` scoped to Deploy Previews and keep credentials out of that context. These builds skip Google sign-in and live checkouts and never publish edits. Both Netlify Functions reject Deploy Preview requests.
 
 On the membership button PR, the Deploy Preview sets `PUBLIC_COMPARE_MEMBERSHIP=true`. This adds **A · Standard** and **B · Bold** to county homepages alongside **Try editor** and sample events. Open `/racine/?join=a` or `/racine/?join=b` to share a design. Both buttons go to the same place. Production always uses A and ignores the comparison parameter.

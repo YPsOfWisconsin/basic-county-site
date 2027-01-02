@@ -60,3 +60,34 @@ test('timed events handle DST and all-day events preserve the exclusive end date
     await server.close();
   }
 });
+
+test('sample events export matching Google and iCalendar times across Central daylight saving changes', async () => {
+  const server = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, watch: null, ws: false } });
+  try {
+    const { sampleEvents } = await server.ssrLoadModule('/src/utils/sampleEvents.ts');
+    const site = { slug: 'racine', countyName: 'Racine County' };
+    for (const [day, expected] of [
+      ['2027-03-07', ['20270314T230000Z/20270315T000000Z', '20270323T140000Z/20270323T150000Z']],
+      ['2027-10-31', ['20271108T000000Z/20271108T010000Z', '20271116T150000Z/20271116T160000Z']],
+    ]) {
+      const rows = sampleEvents(site, new Date(day));
+      assert.deepEqual(rows.map(row => row.range), ['6:00 PM CT', '9:00 AM CT']);
+      for (const [i, row] of rows.entries()) {
+        const google = new URL(row.google);
+        const title = '[Demo] Racine County — ' + row.title;
+        assert.equal(google.origin, 'https://calendar.google.com');
+        assert.equal(google.searchParams.get('action'), 'TEMPLATE');
+        assert.equal(google.searchParams.get('text'), title);
+        assert.equal(google.searchParams.get('dates'), expected[i]);
+        assert.match(row.ics, /^data:text\/calendar;charset=utf-8,/);
+        const ics = decodeURIComponent(row.ics.split(',')[1]);
+        const [start, end] = expected[i].split('/');
+        assert.ok(ics.includes('SUMMARY:' + title + '\r\n'));
+        assert.ok(ics.includes('DTSTART:' + start + '\r\nDTEND:' + end + '\r\n'));
+        assert.ok(ics.endsWith('END:VEVENT\r\nEND:VCALENDAR\r\n'));
+      }
+    }
+  } finally {
+    await server.close();
+  }
+});
