@@ -52,6 +52,7 @@ export function calendarFor(env, slug) {
   if (!isMultiCounty(env)) return slug ? undefined : env.PUBLIC_GOOGLE_CALENDAR_ID?.trim();
   const county = registry(env).find((c) => c.slug === slug);
   if (!county) return undefined;
+  if (env.PUBLIC_DEPLOY_PREVIEW === 'true') return county.previewCalendarId?.trim();
   const key = 'PUBLIC_GOOGLE_CALENDAR_ID_' + slug.toUpperCase().replaceAll('-', '_');
   return (env[key] || county.calendarId || '').trim();
 }

@@ -1,8 +1,11 @@
 import { calendarFor } from '../../src/config/registry.mjs';
+import { readPublicCalendar } from '../../server/public-calendar.mjs';
+
 export async function readEvents(env, request = fetch, now = new Date()) {
   const id = env.PUBLIC_GOOGLE_CALENDAR_ID?.trim();
   const key = env.GOOGLE_CALENDAR_API_KEY?.trim();
-  if (!id || !key) throw new Error('Calendar configuration missing');
+  if (!id) throw new Error('Calendar configuration missing');
+  if (!key) return readPublicCalendar(id, request, now);
   const url = new URL('https://www.googleapis.com/calendar/v3/calendars/' + encodeURIComponent(id) + '/events');
   url.search = new URLSearchParams({
     key, singleEvents: 'true', orderBy: 'startTime', showDeleted: 'false',
@@ -48,10 +51,12 @@ export async function calendarResponse(env, request = fetch) {
 export function countyEvents(url, env, request = fetch) {
   const id = calendarFor(env, new URL(url).searchParams.get('county'));
   if (!id) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
-  return calendarResponse({ ...env, PUBLIC_GOOGLE_CALENDAR_ID: id }, request);
+  const key = env.PUBLIC_DEPLOY_PREVIEW === 'true' ? undefined : env.GOOGLE_CALENDAR_API_KEY;
+  return calendarResponse({ PUBLIC_GOOGLE_CALENDAR_ID: id, GOOGLE_CALENDAR_API_KEY: key }, request);
 }
 
 export default async function handler(request, context) {
-  if (context?.deploy?.context === 'deploy-preview') return new Response(null, { status: 404 });
-  return countyEvents(request.url, process.env);
+  // Previews can read only public calendars in counties.json. Never pass credentials or overrides.
+  const preview = (context?.deploy?.context ?? process.env.CONTEXT) === 'deploy-preview';
+  return countyEvents(request.url, preview ? { PUBLIC_DEPLOY_PREVIEW: 'true' } : process.env);
 }

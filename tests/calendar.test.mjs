@@ -91,3 +91,40 @@ test('sample events export matching Google and iCalendar times across Central da
     await server.close();
   }
 });
+
+test('public calendar expands recurrences, honors exclusions and returns only public event fields', async () => {
+  const feed = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0',
+    'BEGIN:VEVENT', 'UID:series@google.com', 'SUMMARY:Meeting',
+    'DTSTART:20270115T000000Z', 'DTEND:20270115T010000Z',
+    'RRULE:FREQ=WEEKLY;COUNT=3', 'EXDATE:20270122T000000Z',
+    'ATTENDEE:mailto:private@example.org', 'LOCATION:Library', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:open@agency.example', 'SUMMARY:Open house',
+    'DTSTART;VALUE=DATE:20270118', 'DTEND;VALUE=DATE:20270120', 'END:VEVENT',
+    ...['CLASS:PRIVATE', 'CLASS:CONFIDENTIAL', 'STATUS:CANCELLED'].flatMap((flag, i) => [
+      'BEGIN:VEVENT', 'UID:hidden' + i, 'SUMMARY:Hidden', flag,
+      'DTSTART:20270115T020000Z', 'DTEND:20270115T030000Z', 'END:VEVENT',
+    ]),
+    'END:VCALENDAR', '',
+  ].join('\r\n');
+  const events = await readEvents({ PUBLIC_GOOGLE_CALENDAR_ID: env.PUBLIC_GOOGLE_CALENDAR_ID },
+    async () => new Response(feed), new Date('2027-01-02T00:00:00Z'));
+  assert.deepEqual(events.map(e => [e.title, e.start, e.end, e.allDay]), [
+    ['Meeting', '2027-01-15T00:00:00.000Z', '2027-01-15T01:00:00.000Z', false],
+    ['Open house', '2027-01-18', '2027-01-20', true],
+    ['Meeting', '2027-01-29T00:00:00.000Z', '2027-01-29T01:00:00.000Z', false],
+  ]);
+  assert.equal(events[0].location, 'Library');
+  assert.equal(events[1].id, 'open@agency.example');
+  assert.equal(new Set(events.map(e => e.id)).size, 3);
+  assert.doesNotMatch(JSON.stringify(events), /private@example/);
+});
+
+test('a failed public calendar is reported as unavailable, never as an empty schedule', async () => {
+  for (const status of [200, 404]) {
+    const result = await calendarResponse({ PUBLIC_GOOGLE_CALENDAR_ID: env.PUBLIC_GOOGLE_CALENDAR_ID },
+      async () => new Response('not a calendar', { status }));
+    assert.equal(result.status, 503);
+    assert.equal(result.headers.get('Cache-Control'), 'no-store');
+  }
+});

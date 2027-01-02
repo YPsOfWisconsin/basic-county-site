@@ -30,10 +30,10 @@ const news = (await newsFor(site)).slice(0, 2);
             All events <Arrow />
           </a>
         </div>
-        {deployPreview && !events.length ? (
-          <SampleEvents />
-        ) : calendar ? (
+        {calendar ? (
           <GoogleEvents calendar={calendar} limit={3} />
+        ) : deployPreview && !events.length ? (
+          <SampleEvents />
         ) : (
           <div class="event-list">
             {events.map((event) => (

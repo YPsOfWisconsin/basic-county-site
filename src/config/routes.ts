@@ -29,7 +29,7 @@ export const sites = multi
       logoPath: c.logoPath || '',
       ...paymentLinks(c, deployPreview),
       socialLinks: c.socialLinks || [],
-      calendar: deployPreview ? undefined : calendarFor(import.meta.env, c.slug),
+      calendar: calendarFor(import.meta.env, c.slug),
     }))
   : [
       {

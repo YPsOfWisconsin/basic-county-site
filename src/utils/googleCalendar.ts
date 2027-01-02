@@ -36,7 +36,7 @@ export function calendarLinks(event: PublicEvent) {
   }).toString();
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//County GOP Site//Events//EN', 'BEGIN:VEVENT',
-    'UID:' + escape(event.id) + '@google.com', 'DTSTAMP:' + stamp(new Date()),
+    'UID:' + escape(event.id.includes('@') ? event.id : event.id + '@google.com'), 'DTSTAMP:' + stamp(new Date()),
     'DTSTART' + kind + ':' + start, 'DTEND' + kind + ':' + end,
     'SUMMARY:' + escape(event.title), 'LOCATION:' + escape(event.location),
     'DESCRIPTION:' + escape(event.description), 'END:VEVENT', 'END:VCALENDAR',

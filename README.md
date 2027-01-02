@@ -54,9 +54,9 @@ Public pages have static HTML defaults. The optional Calendar and editor integra
 
 Netlify Deploy Previews enable the map and a browser-only editor via [netlify.toml](netlify.toml). Choose **Try editor** on the map or a county page, then **Save preview** and **View website**. **Reset demo** clears the selected county's edits in this browser. Use sample data only, especially on shared devices.
 
-Expand a sample event on the homepage or Events page to try **Add to Google Calendar** or **Download .ics**. These one-hour events use Central time and include `[Demo]` and the county name in the calendar title. Saving one adds it to your own calendar. Resetting the website demo won't remove it from your calendar.
+Expand an event on the homepage or Events page to use **Add to Google Calendar** or **Download .ics**. Racine reads the public **County Website Test Events** Google Calendar. Change its events in Google Calendar to test the feed without redeploying. Other previews with no calendar or Markdown events show two generated samples. Saving an event adds it to your own calendar. Resetting the website demo won't remove it.
 
-Keep `PUBLIC_DEPLOY_PREVIEW` scoped to Deploy Previews and keep credentials out of that context. These builds skip Google sign-in and live checkouts and never publish edits. Both Netlify Functions reject Deploy Preview requests.
+Keep `PUBLIC_DEPLOY_PREVIEW` scoped to Deploy Previews and keep credentials out of that context. These builds skip Google sign-in and live checkouts. The editor function rejects preview requests. The events function reads only public Google iCalendar feeds explicitly listed as `previewCalendarId` in [counties.json](src/config/counties.json). Production ignores that field.
 
 On the membership button PR, the Deploy Preview sets `PUBLIC_COMPARE_MEMBERSHIP=true`. This adds **A · Standard** and **B · Bold** to county homepages alongside **Try editor** and sample events. Open `/racine/?join=a` or `/racine/?join=b` to share a design. Both buttons go to the same place. Production always uses A and ignores the comparison parameter.
 
@@ -70,7 +70,7 @@ Each live row needs only a stable URL slug, a display name without “County” 
 
 - `/` lists sites. `/racine/` and `/racine/events/` are generated from the same templates as every other county. `/admin/` lists editors and `/racine/admin/` opens Racine’s sign-in page.
 - Add optional `membershipUrl`, `donationUrl`, `description`, `logoPath` or `socialLinks` to a row. Use HTTPS for external destinations. Missing payment links are hidden. Keep photos and documents under `public/images/<slug>/` or `public/documents/<slug>/`.
-- Set `calendarId` on the row or override it with `PUBLIC_GOOGLE_CALENDAR_ID_RACINE` for builds and functions. Uppercase the slug and replace hyphens with underscores. One server-only Calendar API key serves all public calendars. Multi-county mode ignores the single-site calendar.
+- Set `calendarId` on the row or override it with `PUBLIC_GOOGLE_CALENDAR_ID_RACINE` for builds and functions. Uppercase the slug and replace hyphens with underscores. One optional server-only Calendar API key serves all public calendars. Multi-county mode ignores the single-site calendar.
 - Place Markdown in `src/content/news/racine/` and `src/content/events/racine/`. Counties can reuse filenames. Google Calendar replaces Markdown events only for the county with that calendar. Top-level samples stay in single-site mode. Include the county prefix in local links you write in Markdown.
 - Use one Google web client per deployment and set the private `COUNTY_ADMINS` JSON by slug, e.g. `{"racine":["your-address@example.invalid"],"dane":[]}`. A county with an empty or missing grant list has no publishers. Use an approved Gmail address for the actual grant. Calendar sharing is separate.
 
@@ -114,12 +114,12 @@ The homepage and news list show posts published within the past year. Older post
 ## Google Calendar events (optional)
 
 1. Create a [dedicated public calendar](https://support.google.com/calendar/answer/37083) with public event details. Keep personal appointments and private meeting links elsewhere. Copy its Calendar ID from Settings → Integrate calendar.
-2. Enable the [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com) and create an [API key](https://developers.google.com/workspace/guides/create-credentials) restricted to that API. The server reads public data only.
-3. Copy the template to a local file with `cp -n .env.example .env`. Set `PUBLIC_GOOGLE_CALENDAR_ID` and `GOOGLE_CALENDAR_API_KEY`. Never commit the key. Restart the dev server after configuration changes.
-4. Run `npm run dev` and check /events/ and the homepage. Test with four future events, then edit one and cancel another. Run `npm test` for offline tests.
-5. In Netlify, set the calendar ID for builds and functions and the key for functions only. Deploy once. Plain static hosting and Astro preview alone do not serve the function. Use the development server locally.
+2. Copy the template to a local file with `cp -n .env.example .env`. Set `PUBLIC_GOOGLE_CALENDAR_ID_RACINE` for Racine or `PUBLIC_GOOGLE_CALENDAR_ID` in single-site mode. The function can read Google's public iCalendar feed with just the ID.
+3. Optionally enable the [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com) and set `GOOGLE_CALENDAR_API_KEY` to an [API key](https://developers.google.com/workspace/guides/create-credentials) restricted to that API. This selects the JSON API and links event titles to Google. Never commit the key.
+4. Run `npm run dev` and check the county homepage and Events page. Test with four future events, then edit one and cancel another. Run `npm test` for offline tests.
+5. In Netlify, set the calendar ID for builds and functions and the optional key for functions only. Deploy once. Plain static hosting and Astro preview alone do not serve the function. Use the development server locally.
 
-The homepage shows three events and /events/ lists the next 365 days. Event titles link to Google for details. The [API](https://developers.google.com/workspace/calendar/api/v3/reference/events/list) expands recurring meetings. Times display in US Central time. Pages poll every five minutes while visible and on tab return. Successful responses can be cached for five minutes. Edits need no build. If the service fails, the list shows a warning and a public calendar link. There is no separate calendar grid.
+The homepage shows three events and the Events page lists the next 365 days. Recurring meetings are expanded and times display in US Central time. Pages poll every five minutes while visible and on tab return. Successful responses can be cached for five minutes. Edits need no build. If the service fails, the list shows a warning and a public calendar link. There is no separate calendar grid.
 
 With no calendar ID, the original Markdown events and detail pages remain enabled. Setting an ID disables those pages and their static downloads. Google events have their own browser-generated downloads.
 
