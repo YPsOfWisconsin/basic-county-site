@@ -243,7 +243,8 @@
     background: linear-gradient(var(--paper) 60%, var(--sky));
   }
   .hero-inner {
-    padding-block: 29px 38vw;
+    /* Keep both actions above the sun and skyline on phones. */
+    padding-block: 29px 69vw;
   }
   .hero h1 {
     max-width: 91%;
@@ -253,18 +254,13 @@
     right: -14%;
     mask-image: linear-gradient(transparent, #000 15%);
   }
-  /* Leave both towers and the full wingspan visible below the links. */
   .panorama {
     width: 103%;
     right: -3%;
     mask-image: linear-gradient(transparent, #000 8%);
   }
-  .panorama + .hero-inner {
-    padding-bottom: 69vw;
-  }
-  .panorama + .hero-inner .hero-links {
-    flex-direction: row;
-    align-items: center;
+  .countryside .hero-inner {
+    padding-bottom: 53vw;
   }
   .countryside .scene-art {
     width: 105%;
@@ -274,6 +270,9 @@
     background: linear-gradient(var(--paper) 60%, var(--haze));
   }
   .hero-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 15px;
   }
   .hero-links .text-link {
@@ -281,6 +280,22 @@
   }
   .hero-links .button {
     padding: 10px 12px;
+  }
+}
+@media (max-width: 380px) {
+  .hero-links {
+    gap: 8px 12px;
+  }
+  .hero-links .text-link svg {
+    display: none;
+  }
+  .hero-links .button {
+    gap: 8px;
+  }
+}
+@media (max-width: 350px) {
+  .hero-links .join-link .arrow {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -301,6 +316,7 @@
       background-color 0.55s ease,
       color 0.55s ease;
   }
+  .join-link:hover .arrow,
   .text-link:hover .arrow,
   .nav-action:hover .arrow {
     transform: translateX(4px);

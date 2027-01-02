@@ -151,9 +151,17 @@ Place public PDFs and other downloadable files in `public/documents/`, then link
 
 Files in `public/` are copied unchanged to the built site. Do not put private, member-only, or sensitive files there: public assets can be downloaded by anyone.
 
-## Contact and donations
+## Membership and donations
 
-The contact page uses a `mailto:` link so the site works without a form service. For a hosted form, use a provider such as [Formspree](https://formspree.io/) or Netlify Forms, and add its form endpoint/attributes only after reviewing its privacy and spam protections. Fundraising is an external link configured in `src/config/site.ts`; this starter does not collect or store payment data.
+The homepage banner and the header on interior pages share one membership link. Set `membershipUrl` to the county-approved HTTPS page for joining and renewing. Use `src/config/site.ts` for a single site or the county’s entry in `src/config/counties.json` for a multi-county build.
+
+- Leave it blank to direct visitors to the membership section on **Get involved**. Confirm the public contact email before launch.
+- Set `donationUrl` separately for gifts. It never serves as a membership fallback.
+- Sample counties and Netlify Deploy Previews show a local membership demo and hide both checkout links.
+
+## Contact
+
+The contact page uses a `mailto:` link so the site works without a form service. For a hosted form, use a provider such as [Formspree](https://formspree.io/) or Netlify Forms, and add its form endpoint/attributes only after reviewing its privacy and spam protections. The site does not collect or store payment data.
 
 ## Deployment
 

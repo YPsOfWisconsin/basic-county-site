@@ -1,10 +1,13 @@
 ---
+import { deployPreview } from '../../config/preview';
+import StateMark from '../../components/StateMark.astro';
 import CountyContact from '../../components/CountyContact.astro';
 import { countyPaths, siteFor } from '../../config/routes';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 
 export const getStaticPaths = countyPaths;
 const site = siteFor(Astro.params.county);
+const sample = deployPreview || site.preview;
 ---
 
 <SiteLayout title="Get involved" description={`Find a volunteer opportunity with the ${site.partyName}.`}>
@@ -16,6 +19,32 @@ const site = siteFor(Astro.params.county);
   </header>
   <section class="section">
     <div class="container">
+      {!site.membershipUrl && (
+        <section id="membership" tabindex="-1" aria-labelledby="membership-heading">
+          <div>
+            <div class="membership-label">
+              <StateMark /> {site.countyName}{sample && ' · Demo'}
+            </div>
+            <h2 id="membership-heading">Join or renew your membership</h2>
+            {sample ? (
+              <p>
+                The live site will direct you to the county’s membership form or contact person.
+                This preview collects no payments or personal information.
+              </p>
+            ) : (
+              <p>
+                Contact the county party for current dues, renewal dates and instructions.
+                Please keep payment details out of email.
+              </p>
+            )}
+          </div>
+          {sample ? (
+            <a class="button" href={site.base + '/'}>Back to {site.shortName}</a>
+          ) : (
+            <CountyContact button intent="membership" />
+          )}
+        </section>
+      )}
       <div class="card-grid">
         <article class="card">
           <h2>Welcome neighbors</h2>
@@ -33,9 +62,49 @@ const site = siteFor(Astro.params.county);
       <div class="prose section-spaced">
         <h2>Take the first step</h2>
         <p>Tell us what you are interested in and how you would like to help. We will follow up with current opportunities and details about our next public meeting.</p>
-        <p><CountyContact button volunteer /></p>
+        <p><CountyContact button intent="volunteer" /></p>
         <p class="muted">Please do not email sensitive personal information. A hosted volunteer form can be added later; see the migration guide for privacy-conscious options.</p>
       </div>
     </div>
   </section>
 </SiteLayout>
+
+<style>
+  #membership {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    scroll-margin-top: 1rem;
+    margin-bottom: 2rem;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: var(--color-paper);
+    border-left: 5px solid var(--color-red);
+  }
+  #membership > div {
+    flex: 1 1 30rem;
+  }
+  .membership-label {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-weight: 800;
+    font-size: 0.78rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-navy);
+  }
+  .membership-label :global(svg) {
+    width: 1.85rem;
+    height: 2rem;
+  }
+  #membership h2 {
+    margin-block: 0.8rem 0.5rem;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+  }
+  #membership p {
+    max-width: 65ch;
+    margin: 0;
+  }
+</style>

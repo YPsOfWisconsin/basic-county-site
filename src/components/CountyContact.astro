@@ -2,11 +2,16 @@
 import { siteFor } from '../config/routes';
 interface Props {
   button?: boolean;
-  volunteer?: boolean;
+  intent?: 'membership' | 'volunteer';
 }
-const { button, volunteer } = Astro.props;
+const { button, intent } = Astro.props;
 const site = siteFor(Astro.params.county);
-const subject = volunteer ? '?subject=' + encodeURIComponent('Volunteer with the county party') : '';
+const actions = {
+  membership: { label: 'Ask about membership', subject: 'County membership and renewal' },
+  volunteer: { label: 'Email the volunteer team', subject: 'Volunteer with the county party' },
+};
+const action = intent && actions[intent];
+const subject = action ? '?subject=' + encodeURIComponent(action.subject) : '';
 ---
 
 {!site.contactEmail && (
@@ -17,9 +22,9 @@ const subject = volunteer ? '?subject=' + encodeURIComponent('Volunteer with the
 <a
   class:list={{ button }}
   hidden={!site.contactEmail}
-  data-county-field={volunteer ? undefined : 'email'}
+  data-county-field={action ? undefined : 'email'}
   data-county-mailto
   href={`mailto:${site.contactEmail}${subject}`}
 >
-  {volunteer ? 'Email the volunteer team' : site.contactEmail}
+  {action?.label ?? site.contactEmail}
 </a>

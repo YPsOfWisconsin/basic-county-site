@@ -18,7 +18,7 @@ const events = (await eventsFor(site)).slice(0, 3);
 const news = (await newsFor(site)).slice(0, 2);
 ---
 
-<SiteLayout title={site.partyName}>
+<SiteLayout title={site.partyName} home>
   <CountyHero />
 
   {(deployPreview || calendar || events.length > 0) && (
@@ -51,18 +51,11 @@ const news = (await newsFor(site)).slice(0, 2);
         <div>
           <h2 data-county-field="headline">{fields.headline}</h2>
           <p data-county-field="intro">{fields.intro}</p>
-          {(site.membershipUrl || site.donationUrl) && (
+          {site.donationUrl && (
             <div class="button-row">
-              {site.membershipUrl && (
-                <a class="button" href={site.membershipUrl} rel="noreferrer">
-                  Membership
-                </a>
-              )}
-              {site.donationUrl && (
-                <a class="button button-secondary" href={site.donationUrl} rel="noreferrer">
-                  Support the party
-                </a>
-              )}
+              <a class="button button-secondary" href={site.donationUrl} rel="noreferrer">
+                Support the party
+              </a>
             </div>
           )}
         </div>

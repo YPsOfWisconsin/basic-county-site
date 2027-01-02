@@ -1,7 +1,7 @@
 import { directory } from '../src/config/directory.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { registry, calendarFor } from '../src/config/registry.mjs';
+import { registry, calendarFor, paymentLinks } from '../src/config/registry.mjs';
 import { countyEvents } from '../netlify/functions/events.mjs';
 import { countyResponse } from '../server/county.mjs';
 
@@ -23,6 +23,27 @@ test('invalid paths, duplicate sites and insecure payment links fail validation'
   }
   assert.throws(() => registry(env, [{ ...example, membershipUrl: 'http://example.org' }]));
   assert.deepEqual(registry(env, [example]), [example]);
+});
+
+test('membership and donations use only the configured destination for each action', () => {
+  const membershipUrl = 'https://county.example.org/join';
+  const donationUrl = 'https://county.example.org/give';
+  for (const join of ['', membershipUrl]) {
+    for (const give of ['', donationUrl]) {
+      const links = paymentLinks({ membershipUrl: join, donationUrl: give }, false);
+      assert.deepEqual(links, { membershipUrl: join, donationUrl: give });
+    }
+  }
+  assert.throws(() => paymentLinks({ membershipUrl: 'http://example.org' }, false));
+  assert.throws(() => paymentLinks({ membershipUrl: 'https://user@example.org' }, false));
+});
+
+test('sample counties and deploy previews never link to live checkouts', () => {
+  const site = { membershipUrl: 'https://example.org/join', donationUrl: 'https://example.org/give' };
+  const none = { membershipUrl: '', donationUrl: '' };
+  assert.deepEqual(paymentLinks({ ...site, preview: true }, false), none);
+  assert.deepEqual(paymentLinks(site, true), none);
+  assert.deepEqual(paymentLinks({}, false), none);
 });
 
 test('the Calendar function resolves only registered counties and ignores client-supplied calendar IDs', async () => {

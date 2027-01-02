@@ -1,11 +1,27 @@
 import counties from './counties.json' with { type: 'json' };
 
+// A sample county or deploy preview must never send a visitor to a checkout.
+export function paymentLinks(site, deployPreview) {
+  function checked(link) {
+    if (!link) return '';
+    const url = new URL(link);
+    if (typeof link !== 'string' || url.protocol !== 'https:' || url.username || url.password)
+      throw Error('Use public HTTPS payment links for ' + (site.slug || site.countyName));
+    return deployPreview || site.preview ? '' : link;
+  }
+  return {
+    membershipUrl: checked(site.membershipUrl),
+    donationUrl: checked(site.donationUrl),
+  };
+}
+
 // The static build and both Functions resolve the same public list. Never put grants here.
 export function registry(env, entries = counties) {
   if (env.PUBLIC_MULTI_COUNTY !== 'true') return [];
   if (!Array.isArray(entries) || !entries.length) throw Error('Configure at least one county');
   const seen = new Set();
-  for (const { slug, name, preview, contactEmail, donationUrl, membershipUrl, socialLinks = [] } of entries) {
+  for (const county of entries) {
+    const { slug, name, preview, contactEmail, socialLinks = [] } = county;
     if (
       typeof slug !== 'string' ||
       slug === 'admin' ||
@@ -19,7 +35,8 @@ export function registry(env, entries = counties) {
       (preview === true && !contactEmail) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail);
     if (typeof name !== 'string' || !name.trim() || !validContact)
       throw Error('Check county name and contact email for ' + slug);
-    for (const link of [donationUrl, membershipUrl, ...socialLinks.map((s) => s.url)]) {
+    paymentLinks(county, false);
+    for (const { url: link } of socialLinks) {
       if (link && new URL(link).protocol !== 'https:') throw Error('Use HTTPS links for ' + slug);
     }
   }
